@@ -1471,7 +1471,7 @@ os.makedirs(DIR, exist_ok=True)
 os.makedirs(PERFIL, exist_ok=True)
 enlazar_img(os.path.join(DIR, "img"), IMG)
 
-# Are the creature photos here? They are 526 `.webp` files of game artwork and
+# Are the creature photos here? They are 527 `.webp` files of game artwork and
 # they are NOT published with the repository, so a clone does not have them. One
 # check of this test loads every image the page references, and without the files
 # it fails — which on a clone reads as a defect of the page. It is skipped and

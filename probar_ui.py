@@ -1106,11 +1106,11 @@ try {
      faltan.length ? faltan.length + " without pill: " + faltan.slice(0, 6).join(", ") : "none of " + nBase + " base");
   ok("and it is not superfluous in any hybrid without a source", sobran.length === 0,
      sobran.length ? sobran.length + " with a filler pill: " + sobran.slice(0, 6).join(", ") : "none of " + nHib + " hybrids");
-  ok("the 526 split between 273 without ingredients and 253 hybrids", nBase === 273 && nHib === 253,
+  ok("the 527 split between 273 without ingredients and 254 hybrids", nBase === 273 && nHib === 254,
      nBase + " base + " + nHib + " hybrids = " + (nBase + nHib));
-  ok("all 526 show their class badge before the name", sinClase.length === 0,
+  ok("all 527 show their class badge before the name", sinClase.length === 0,
      sinClase.length ? sinClase.length + " without badge: " + sinClase.slice(0, 6).join(", ")
-                     : "526 with badge, from the class in the data");
+                     : "527 with badge, from the class in the data");
   ok("and the badge is the file of ITS class, not another one", claseMal.length === 0,
      claseMal.length ? claseMal.slice(0, 6).join(" ;; ") : "the 7 files of img/clase/");
   ok("and the class is named in words (Spanish), not left as the raw code",

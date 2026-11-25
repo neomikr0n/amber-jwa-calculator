@@ -2,7 +2,7 @@
 
 ![The calculator in its Amber-OLED theme, with a creature and its fusion tree loaded](img/readme/amber-oled.png)
 
-A DNA and cost calculator for Jurassic World Alive 3.23.
+A DNA and cost calculator for Jurassic World Alive 3.24.
 
 Amber answers one question: how much DNA, how many coins and how many fusions it
 takes to bring any creature in the game to the level you want, and which

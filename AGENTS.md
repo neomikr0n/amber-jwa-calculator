@@ -1,6 +1,6 @@
 # Amber — working notes for an agent
 
-Amber is a DNA and cost calculator for **Jurassic World Alive 3.23**. It is one
+Amber is a DNA and cost calculator for **Jurassic World Alive 3.24**. It is one
 self-contained HTML file, built from `plantilla.html` + `data/jwa.json` +
 `modelo.py`. Read `README.md` first; this file is what you need in order to
 change the code without breaking it.

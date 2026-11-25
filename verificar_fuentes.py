@@ -203,20 +203,20 @@ print("      %-12s %6s %8s %8s" % ("category", "all", "no ing", "hybrids"))
 for k in ("dardeo", "combate", "ambos", "santuario", "sin fuente"):
     print("      %-12s %6d %8d %8d" % (k, reparto[k], repartoBase[k], repartoHib[k]))
 
-ESPERADO = {"dardeo": 147, "combate": 108, "ambos": 1, "santuario": 5, "sin fuente": 265}
-ok("the 526 split into the five categories",
-   sum(reparto.values()) == len(cri) == 526,
+ESPERADO = {"dardeo": 147, "combate": 108, "ambos": 1, "santuario": 5, "sin fuente": 266}
+ok("the 527 split into the five categories",
+   sum(reparto.values()) == len(cri) == 527,
    "%d = %d creatures" % (sum(reparto.values()), len(cri)))
 ok("and each count is the measured one", all(reparto[k] == v for k, v in ESPERADO.items()),
    " | ".join("%s %d (expected %d)" % (k, reparto[k], v)
               for k, v in ESPERADO.items() if reparto[k] != v) or
    "darting %d · combat %d · both %d · sanctuary %d · no source %d"
    % tuple(reparto[k] for k in ("dardeo", "combate", "ambos", "santuario", "sin fuente")))
-ok("the 273 with no ingredients and the 253 hybrids add up to the 526",
-   len(base) == 273 and len(hib) == 253 and len(base) + len(hib) == len(cri),
+ok("the 273 with no ingredients and the 254 hybrids add up to the 527",
+   len(base) == 273 and len(hib) == 254 and len(base) + len(hib) == len(cri),
    "%d + %d = %d" % (len(base), len(hib), len(base) + len(hib)))
-ok("of the hybrids, 252 do not appear on the map and 1 does (Purrolyth)",
-   repartoHib["sin fuente"] == 252 and repartoHib["combate"] == 1,
+ok("of the hybrids, 253 do not appear on the map and 1 does (Purrolyth)",
+   repartoHib["sin fuente"] == 253 and repartoHib["combate"] == 1,
    "no source %d, combat %d" % (repartoHib["sin fuente"], repartoHib["combate"]))
 ok("the 5 sanctuary ones have no ingredients, and they are the only ones",
    repartoBase["santuario"] == 5 and repartoHib["santuario"] == 0,

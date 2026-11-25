@@ -21,7 +21,7 @@ What it checks, and why
    it would show up here.
 2. **At what level those numbers are.** The card itself says so in the
    «Compare Creatures» link: `compare?ck=0__<uuid>__26`. The 26 is not set by
-   us, the source sets it, in all 526 cards. The whole interface relies on the
+   us, the source sets it, in all 527 cards. The whole interface relies on the
    datum being level 26; this checks it.
 3. **The enhancement track, step by step, against the cache**, and against the
    copy that paleo.gg itself brings in `evolutionData` — two places in the same
@@ -84,7 +84,7 @@ def ok(que, bien, detalle=""):
 # ---------------------------------------------------------------------------
 # 0) Load the cache only once
 # ---------------------------------------------------------------------------
-# 526 cards x 180 KB: they are read whole and kept. Reading them twice per
+# 527 cards x 180 KB: they are read whole and kept. Reading them twice per
 # section would throw away half a minute.
 NEXT = re.compile(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 # The stats block goes from `id="stats"` to `id="resistance"`: bounded on
@@ -113,7 +113,7 @@ cri = d["criaturas"]
 
 print("=== 0. the cache and the data cover the same thing ===")
 ok("there is one card per creature and one creature per card",
-   set(fichas) == set(cri) and len(fichas) == 526,
+   set(fichas) == set(cri) and len(fichas) == 527,
    "%d cards, %d creatures, %d without a pair"
    % (len(fichas), len(cri), len(set(fichas) ^ set(cri))))
 ok("all cards have __NEXT_DATA__ and a stats block",
@@ -134,7 +134,7 @@ CAMPOS = [("health", "vida"), ("damage", "dano"), ("speed", "velocidad"),
 PCT = {"armor", "crit", "critm"}
 
 print()
-print("=== 1. the six stats, one by one (526 x 6 = 3,156 numbers) ===")
+print("=== 1. the six stats, one by one (527 x 6 = 3,162 numbers) ===")
 malCampo = []
 malTxt = []
 for u, v in sorted(fichas.items()):
@@ -155,7 +155,7 @@ for u, v in sorted(fichas.items()):
         if not limpio.isdigit() or int(limpio) != esperado:
             malTxt.append("%s.%s: pintado=%r esperado=%d" % (u, campo, bruto, esperado))
 ok("the cache field and the JSON say the same in all 3,156",
-   not malCampo, malCampo[0] if malCampo else "3,156 numbers, 526 creatures")
+   not malCampo, malCampo[0] if malCampo else "3,162 numbers, 527 creatures")
 ok("the RENDERED text of the card too (second independent copy)",
    not malTxt, malTxt[0] if malTxt else "no discrepancies")
 ok("the three percentages are painted with «%» and the other three are not",
@@ -183,8 +183,8 @@ for u, v in fichas.items():
         niveles[v["nivel"][0][1]] += 1
 ok("each card declares its level once, and it is its own",
    not enlaces, str(enlaces[:3]) if enlaces else "%d cards" % len(fichas))
-ok("the declared level is 26 in all 526 (not 1, not 35, not the maximum)",
-   niveles == {"26": 526}, str(dict(niveles)))
+ok("the declared level is 26 in all 527 (not 1, not 35, not the maximum)",
+   niveles == {"26": 527}, str(dict(niveles)))
 # And the consequence, checked over the whole dataset: at level 26 the
 # multiplier changes NOTHING, in none of the 3,156 numbers.
 ident = all(int(cri[u]["stats"][k] * MULT_NIVEL[25] // 10 ** 9) == cri[u]["stats"][k]
@@ -200,20 +200,20 @@ ok("at level 26 the table returns the same number, in all 3,156",
 # of the same thing inside the same file. Checking both is not redundant: if
 # paleo.gg updates one and forgets the other, that is exactly what must be seen.
 print()
-print("=== 3. the enhancement track (150 creatures) ===")
+print("=== 3. the enhancement track (151 creatures) ===")
 conPista = [u for u in cri if cri[u].get("mejoras")]
 sinPista = [u for u in cri if not cri[u].get("mejoras")]
-ok("150 with a track and 376 without one, and they add up to 526",
-   len(conPista) == 150 and len(sinPista) == 376 and len(conPista) + len(sinPista) == 526,
-   "%d + %d = 526" % (len(conPista), len(sinPista)))
+ok("151 with a track and 376 without one, and they add up to 527",
+   len(conPista) == 151 and len(sinPista) == 376 and len(conPista) + len(sinPista) == 527,
+   "%d + %d = 527" % (len(conPista), len(sinPista)))
 
 porRareza = collections.Counter(cri[u]["rareza"] for u in conPista)
 ok("only Unique and Apex have a track; no other rarity",
    set(porRareza) == {"unique", "apex"},
    "unique %d, apex %d" % (porRareza["unique"], porRareza["apex"]))
 ok("and they are all the Uniques and all the Apex there are",
-   porRareza["unique"] == 93 and porRareza["apex"] == 57,
-   "93 unique + 57 apex = 150")
+   porRareza["unique"] == 93 and porRareza["apex"] == 58,
+   "93 unique + 58 apex = 151")
 
 malPaso = []
 malEvol = []
@@ -235,7 +235,7 @@ for u in conPista:
     if norm(mj) != norm(ev.get("enhancements") or []):
         malEvol.append(u)
 ok("all 150 have exactly %d steps" % MEJORA_PASOS, not sinCinco,
-   str(sinCinco[:3]) if sinCinco else "5 steps x 150 = 750 steps")
+   str(sinCinco[:3]) if sinCinco else "5 steps x 151 = 755 steps")
 ok("cost, requirements and reward of the 750 steps match the cache",
    not malPaso, str(malPaso[:5]) if malPaso else "750 steps, one by one")
 ok("and they also match the SECOND copy (`evolutionData`)",
@@ -247,8 +247,8 @@ malIng = [u for u in cri
           if sorted(cri[u]["ingredientes"]) !=
              sorted(((fichas[u]["det"].get("evolutionData") or {}).get(u) or {})
                     .get("ingredients") or [])]
-ok("the ingredients of all 526 match `evolutionData`", not malIng,
-   str(malIng[:5]) if malIng else "526 creatures")
+ok("the ingredients of all 527 match `evolutionData`", not malIng,
+   str(malIng[:5]) if malIng else "527 creatures")
 
 # ---------------------------------------------------------------------------
 # 4) The order of the steps: it is NOT the same in unique and in apex
@@ -281,8 +281,8 @@ for u in conPista:
 ESPERADO_VAL = {
     ("unique", "health"): {110: 93}, ("unique", "damage"): {110: 93},
     ("unique", "speed"): {2: 93}, ("unique", "boost_max"): {1: 93},
-    ("apex", "health"): {110: 57}, ("apex", "damage"): {110: 57},
-    ("apex", "speed"): {2: 57}, ("apex", "boost_max"): {2: 57},
+    ("apex", "health"): {110: 58}, ("apex", "damage"): {110: 58},
+    ("apex", "speed"): {2: 58}, ("apex", "boost_max"): {2: 58},
 }
 ok("the reward values are the measured ones (health/damage x1.10 · speed +2)",
    all(dict(valores[k]) == v for k, v in ESPERADO_VAL.items()),

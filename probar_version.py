@@ -13,8 +13,8 @@ page:
      green. That is the trap AGENTS.md warns about — a check that shares the
      datum it measures.
 
-  2. THE 3.24 DRY RUN. The version is raised to 3.24 in the dataset and nowhere
-     else, and the whole procedure is walked: build.py must put 3.24 in the four
+  2. THE 3.25 DRY RUN. The version is raised to 3.25 in the dataset and nowhere
+     else, and the whole procedure is walked: build.py must put 3.25 in the four
      places the page shows it, verificar_version.py must fail naming the four
      documents that were left behind, and updating those four must bring it back
      to green. It answers the question the refactor exists for: what does an
@@ -40,26 +40,26 @@ RAIZ = os.path.dirname(os.path.abspath(__file__))
 ROTURAS = [
     ("the version in the <title>",
      "index.html",
+     "<title>Amber — Jurassic World Alive 3.24 DNA calculator</title>",
      "<title>Amber — Jurassic World Alive 3.23 DNA calculator</title>",
-     "<title>Amber — Jurassic World Alive 3.22 DNA calculator</title>",
      "index.html, the <title>"),
 
     ("the version inside the embedded data",
      "index.html",
+     '"meta":{"version":"3.24"',
      '"meta":{"version":"3.23"',
-     '"meta":{"version":"3.22"',
      "embedded data"),
 
     ("the version written by hand in the template",
      "plantilla.html",
      '<h1>__NOMBRE__ <span class="v">JWA __VERSION__</span></h1>',
-     '<h1>__NOMBRE__ <span class="v">JWA 3.23</span></h1>',
+     '<h1>__NOMBRE__ <span class="v">JWA 3.24</span></h1>',
      "carries the bare version"),
 
     ("the version the README states",
      "README.md",
+     "A DNA and cost calculator for Jurassic World Alive 3.24.",
      "A DNA and cost calculator for Jurassic World Alive 3.23.",
-     "A DNA and cost calculator for Jurassic World Alive 3.22.",
      "README.md"),
 
     ("the frozen jwa322 identifier",
@@ -75,29 +75,29 @@ ROTURAS = [
     ("a versioned path written in the code",
      "probar.py",
      'DIR = "/tmp/jwa-test"',
-     'DIR = "/tmp/jwa-test"\nPRUEBA = "data/jwa-' + "3.24" + '.json"',
+     'DIR = "/tmp/jwa-test"\nPRUEBA = "data/jwa-' + "3.25" + '.json"',
      "versioned path"),
 ]
 
-# ------------------------------------------------------------- the 3.24 dry run
+# ------------------------------------------------------------- the 3.25 dry run
 # The one authored value, and the four prose lines the verifier has to point at.
-ENSAYO_DATO = ("data/jwa.json", '"version_juego":"3.23"', '"version_juego":"3.24"')
+ENSAYO_DATO = ("data/jwa.json", '"version_juego":"3.24"', '"version_juego":"3.25"')
 ENSAYO_DOCS = [
-    ("README.md", "A DNA and cost calculator for Jurassic World Alive 3.23.",
-     "A DNA and cost calculator for Jurassic World Alive 3.24."),
-    ("NOTICE", "Amber — Jurassic World Alive 3.23 DNA calculator",
-     "Amber — Jurassic World Alive 3.24 DNA calculator"),
-    ("AGENTS.md", "calculator for **Jurassic World Alive 3.23**",
-     "calculator for **Jurassic World Alive 3.24**"),
-    (".privado/LEEME.md", "# Ámbar — calculadora de ADN de Jurassic World Alive 3.23",
-     "# Ámbar — calculadora de ADN de Jurassic World Alive 3.24"),
+    ("README.md", "A DNA and cost calculator for Jurassic World Alive 3.24.",
+     "A DNA and cost calculator for Jurassic World Alive 3.25."),
+    ("NOTICE", "Amber — Jurassic World Alive 3.24 DNA calculator",
+     "Amber — Jurassic World Alive 3.25 DNA calculator"),
+    ("AGENTS.md", "calculator for **Jurassic World Alive 3.24**",
+     "calculator for **Jurassic World Alive 3.25**"),
+    (".privado/LEEME.md", "# Ámbar — calculadora de ADN de Jurassic World Alive 3.24",
+     "# Ámbar — calculadora de ADN de Jurassic World Alive 3.25"),
 ]
 ENSAYO_EN_LA_PAGINA = [
-    ("the <title>", "Jurassic World Alive 3.24 DNA calculator</title>"),
-    ("the <h1> badge", '<span class="v">JWA 3.24</span>'),
-    ("TITULO, English", '"Jurassic World Alive 3.24 DNA calculator"'),
-    ("TITULO, Spanish", '"calculadora de ADN de Jurassic World Alive 3.24"'),
-    ("the embedded data", '"meta":{"version":"3.24"'),
+    ("the <title>", "Jurassic World Alive 3.25 DNA calculator</title>"),
+    ("the <h1> badge", '<span class="v">JWA 3.25</span>'),
+    ("TITULO, English", '"Jurassic World Alive 3.25 DNA calculator"'),
+    ("TITULO, Spanish", '"calculadora de ADN de Jurassic World Alive 3.25"'),
+    ("the embedded data", '"meta":{"version":"3.25"'),
 ]
 
 VIGILADOS = sorted({r[1] for r in ROTURAS}
@@ -240,7 +240,7 @@ try:
 
     # ------------------------------------------------------------------ 2
     print()
-    print("== 2. The 3.24 dry run ==")
+    print("== 2. The 3.25 dry run ==")
     texto = lee(ENSAYO_DATO[0])
     if texto.count(ENSAYO_DATO[1]) != 1:
         fallo("dry run", "the anchor in %s is not unique" % ENSAYO_DATO[0])
@@ -254,15 +254,15 @@ try:
             for nombre, aguja in ENSAYO_EN_LA_PAGINA:
                 if aguja not in html:
                     fallo("dry run, %s" % nombre,
-                          "the page does not show 3.24 by itself: %r is missing"
+                          "the page does not show 3.25 by itself: %r is missing"
                           % aguja)
-            print("   raising the version in the dataset alone put 3.24 in the "
+            print("   raising the version in the dataset alone put 3.25 in the "
                   "%d places the page shows it." % len(ENSAYO_EN_LA_PAGINA))
 
         code, out = corre("verificar_version.py")
         if code != 1:
             fallo("dry run", "verificar_version.py did not fail while the four "
-                             "documents were still on 3.23")
+                             "documents were still on 3.24")
         else:
             for rel, _, _ in ENSAYO_DOCS:
                 if rel not in out:

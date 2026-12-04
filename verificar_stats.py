@@ -21,7 +21,7 @@ What it checks, and why
    it would show up here.
 2. **At what level those numbers are.** The card itself says so in the
    «Compare Creatures» link: `compare?ck=0__<uuid>__26`. The 26 is not set by
-   us, the source sets it, in all 527 cards. The whole interface relies on the
+   us, the source sets it, in all 530 cards. The whole interface relies on the
    datum being level 26; this checks it.
 3. **The enhancement track, step by step, against the cache**, and against the
    copy that paleo.gg itself brings in `evolutionData` — two places in the same
@@ -84,7 +84,7 @@ def ok(que, bien, detalle=""):
 # ---------------------------------------------------------------------------
 # 0) Load the cache only once
 # ---------------------------------------------------------------------------
-# 527 cards x 180 KB: they are read whole and kept. Reading them twice per
+# 530 cards x 180 KB: they are read whole and kept. Reading them twice per
 # section would throw away half a minute.
 NEXT = re.compile(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 # The stats block goes from `id="stats"` to `id="resistance"`: bounded on
@@ -113,7 +113,7 @@ cri = d["criaturas"]
 
 print("=== 0. the cache and the data cover the same thing ===")
 ok("there is one card per creature and one creature per card",
-   set(fichas) == set(cri) and len(fichas) == 527,
+   set(fichas) == set(cri) and len(fichas) == 530,
    "%d cards, %d creatures, %d without a pair"
    % (len(fichas), len(cri), len(set(fichas) ^ set(cri))))
 ok("all cards have __NEXT_DATA__ and a stats block",
@@ -134,7 +134,7 @@ CAMPOS = [("health", "vida"), ("damage", "dano"), ("speed", "velocidad"),
 PCT = {"armor", "crit", "critm"}
 
 print()
-print("=== 1. the six stats, one by one (527 x 6 = 3,162 numbers) ===")
+print("=== 1. the six stats, one by one (530 x 6 = 3,180 numbers) ===")
 malCampo = []
 malTxt = []
 for u, v in sorted(fichas.items()):
@@ -154,8 +154,8 @@ for u, v in sorted(fichas.items()):
         limpio = (bruto or "").replace("%", "").strip()
         if not limpio.isdigit() or int(limpio) != esperado:
             malTxt.append("%s.%s: pintado=%r esperado=%d" % (u, campo, bruto, esperado))
-ok("the cache field and the JSON say the same in all 3,156",
-   not malCampo, malCampo[0] if malCampo else "3,162 numbers, 527 creatures")
+ok("the cache field and the JSON say the same in all 3,180",
+   not malCampo, malCampo[0] if malCampo else "3,180 numbers, 530 creatures")
 ok("the RENDERED text of the card too (second independent copy)",
    not malTxt, malTxt[0] if malTxt else "no discrepancies")
 ok("the three percentages are painted with «%» and the other three are not",
@@ -183,13 +183,13 @@ for u, v in fichas.items():
         niveles[v["nivel"][0][1]] += 1
 ok("each card declares its level once, and it is its own",
    not enlaces, str(enlaces[:3]) if enlaces else "%d cards" % len(fichas))
-ok("the declared level is 26 in all 527 (not 1, not 35, not the maximum)",
-   niveles == {"26": 527}, str(dict(niveles)))
+ok("the declared level is 26 in all 530 (not 1, not 35, not the maximum)",
+   niveles == {"26": 530}, str(dict(niveles)))
 # And the consequence, checked over the whole dataset: at level 26 the
-# multiplier changes NOTHING, in none of the 3,156 numbers.
+# multiplier changes NOTHING, in none of the 3,180 numbers.
 ident = all(int(cri[u]["stats"][k] * MULT_NIVEL[25] // 10 ** 9) == cri[u]["stats"][k]
             for u in cri for k in cri[u]["stats"])
-ok("at level 26 the table returns the same number, in all 3,156",
+ok("at level 26 the table returns the same number, in all 3,180",
    ident and MULT_NIVEL[25] == 1000000000,
    "MULT_NIVEL[25] = %d, exact" % MULT_NIVEL[25])
 
@@ -203,9 +203,9 @@ print()
 print("=== 3. the enhancement track (151 creatures) ===")
 conPista = [u for u in cri if cri[u].get("mejoras")]
 sinPista = [u for u in cri if not cri[u].get("mejoras")]
-ok("151 with a track and 376 without one, and they add up to 527",
-   len(conPista) == 151 and len(sinPista) == 376 and len(conPista) + len(sinPista) == 527,
-   "%d + %d = 527" % (len(conPista), len(sinPista)))
+ok("151 with a track and 379 without one, and they add up to 530",
+   len(conPista) == 151 and len(sinPista) == 379 and len(conPista) + len(sinPista) == 530,
+   "%d + %d = 530" % (len(conPista), len(sinPista)))
 
 porRareza = collections.Counter(cri[u]["rareza"] for u in conPista)
 ok("only Unique and Apex have a track; no other rarity",
@@ -234,10 +234,10 @@ for u in conPista:
     ev = (det.get("evolutionData") or {}).get(u) or {}
     if norm(mj) != norm(ev.get("enhancements") or []):
         malEvol.append(u)
-ok("all 150 have exactly %d steps" % MEJORA_PASOS, not sinCinco,
+ok("all 151 have exactly %d steps" % MEJORA_PASOS, not sinCinco,
    str(sinCinco[:3]) if sinCinco else "5 steps x 151 = 755 steps")
-ok("cost, requirements and reward of the 750 steps match the cache",
-   not malPaso, str(malPaso[:5]) if malPaso else "750 steps, one by one")
+ok("cost, requirements and reward of the 755 steps match the cache",
+   not malPaso, str(malPaso[:5]) if malPaso else "755 steps, one by one")
 ok("and they also match the SECOND copy (`evolutionData`)",
    not malEvol, str(malEvol[:5]) if malEvol else "the cache does not contradict itself")
 
@@ -247,8 +247,8 @@ malIng = [u for u in cri
           if sorted(cri[u]["ingredientes"]) !=
              sorted(((fichas[u]["det"].get("evolutionData") or {}).get(u) or {})
                     .get("ingredients") or [])]
-ok("the ingredients of all 527 match `evolutionData`", not malIng,
-   str(malIng[:5]) if malIng else "527 creatures")
+ok("the ingredients of all 530 match `evolutionData`", not malIng,
+   str(malIng[:5]) if malIng else "530 creatures")
 
 # ---------------------------------------------------------------------------
 # 4) The order of the steps: it is NOT the same in unique and in apex
@@ -286,11 +286,11 @@ ESPERADO_VAL = {
 }
 ok("the reward values are the measured ones (health/damage x1.10 · speed +2)",
    all(dict(valores[k]) == v for k, v in ESPERADO_VAL.items()),
-   "boost_max: +1 in unique (x93), +2 in apex (x57)")
+   "boost_max: +1 in unique (x93), +2 in apex (x58)")
 ok("the `moves_reactive` steps each give a different move",
    all(len({p["rwd"]["value"] for p in cri[u]["mejoras"]
             if p["rwd"]["type"] == "moves_reactive"}) == 1 for u in conPista),
-   "150 reactive moves, none repeated within its creature")
+   "151 reactive moves, none repeated within its creature")
 
 # ---------------------------------------------------------------------------
 # 5) MULT_NIVEL: 35 entries, and it is NOT 1.05^(L-26)
@@ -382,7 +382,7 @@ rangos = {k: (min(cri[u]["stats"][k] for u in cri), max(cri[u]["stats"][k] for u
           for k in ("armadura", "critico", "dano_critico")}
 ok("armor and the two criticals are percentages, in the whole dinodex",
    rangos["armadura"] == (0, 60) and rangos["critico"] == (0, 50)
-   and rangos["dano_critico"] == (125, 200),
+   and rangos["dano_critico"] == (120, 200),
    "armor %d-%d · critical chance %d-%d · critical damage %d-%d"
    % (rangos["armadura"][0], rangos["armadura"][1], rangos["critico"][0],
       rangos["critico"][1], rangos["dano_critico"][0], rangos["dano_critico"][1]))
@@ -421,7 +421,7 @@ for u in sorted(conDato):
             if p[grupo][fuente] != e[grupo][nuestro]:
                 malEnt.append("%s %s.%s: cache=%s dato=%s"
                               % (u, grupo, nuestro, p[grupo][fuente], e[grupo][nuestro]))
-ok("cap, delta and pcap are the cached ones, stat by stat (34 x 3 x 6 numbers)",
+ok("cap, delta and pcap are the cached ones, stat by stat (35 x 3 x 6 numbers)",
    not malEnt, " ;; ".join(malEnt[:3]) if malEnt else "%d numbers" % (len(conDato) * 18))
 
 # The cap is `base(26) + delta x pcap`, and `pcap` is the source's own datum, NOT
@@ -437,7 +437,7 @@ for u in sorted(conDato):
         if not 0 <= dif <= e["delta"][nuestro]:
             cortos.append("%s %s: %+d" % (u, nuestro, dif))
 ok("and each cap is base(26) + delta x pcap, short by at most one point",
-   not cortos, " ;; ".join(cortos[:3]) if cortos else "the 198 caps, 0 off by more than a point")
+   not cortos, " ;; ".join(cortos[:3]) if cortos else "the 210 caps, 0 off by more than a point")
 
 # The pool. It is NOT in the source: it comes from two figures of a secondary
 # guide, so what is pinned here are those two figures, and the manual carries it

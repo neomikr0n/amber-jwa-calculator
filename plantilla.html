@@ -1863,13 +1863,13 @@ const ENT_CAMPO = {vida:"tVida", dano:"tDano", velocidad:"tVel",
    order of the six can never silently swap health with damage. */
 const ENT_CAMPOS = M.statsOrden.map(k => ENT_CAMPO[k]);
 const MEJ_CAMPOS = ["bVida", "bDano", "bVel", "mejora"].concat(ENT_CAMPOS);
-/* The enhancement track of a creature, or null if it does not have one (376 of
+/* The enhancement track of a creature, or null if it does not have one (379 of
    the 530: only Unique and Apex carry it). */
 const PISTA = u => (C[u] && C[u][9]) || null;
 
 /* The cap bonus that the ALREADY applied enhancements give: the sum of the
    `boost_max` of the first n steps. In Unique it is +1 (step 3 gives it) and in
-   Apex +2. */
+   Apex +2 (plus another +2 at step 7 on the 9-step tracks). */
 function bonoMejora(u, n){
   const p = PISTA(u); if (!p) return 0;
   let s = 0;
@@ -1883,9 +1883,10 @@ function nivelStats(u){
   const i = invDe(u), m = minLv(C[u][1]);
   return i.creado ? Math.max(i.nivel, m) : m;
 }
-/* The enhancements only exist from level 30. paleo.gg does the same: when you
-   go below 30, the track goes back to 0. */
-const mejoraMax = u => nivelStats(u) >= M.mejoraNivelMin ? M.mejoraPasos : 0;
+/* The enhancements only exist from level 30, and each creature's ceiling is the
+   length of its own track (5 for most, 9 for the extended Apexes). paleo.gg
+   does the same: when you go below 30, the track goes back to 0. */
+const mejoraMax = u => nivelStats(u) >= M.mejoraNivelMin ? (PISTA(u) || []).length : 0;
 /* The applied track, bounded to the level. */
 function mejoraDe(u){
   const v = (INV[u] || {}).mejora;
@@ -1911,7 +1912,7 @@ function puntosDe(u){
 }
 /* ---------- the six training stats of an Omega ----------
    `C[u][11]` is [cap, delta, pcap] per stat, in the order of M.statsOrden, and
-   only the 34 Omega creatures have it. From paleo.gg's own table:
+   only the 35 Omega creatures have it. From paleo.gg's own table:
      · `cap`   where each stat tops out with training,
      · `delta` what ONE point adds to it,
      · `pcap`  how many points it takes to reach that cap.

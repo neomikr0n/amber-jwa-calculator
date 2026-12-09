@@ -209,21 +209,26 @@ BOOST_FRACCION = 0.025
 # already applied boosts add up to (`v = (capBoostByLevel ? level : 35) + capBoostIncrease`).
 TOPE_BOOST_STAT = 20
 
-# The enhancements («Enhancements») are a 5-step track, only for Unique and Apex.
-# They require level 30 or more. The ORDER of the steps is NOT the same in the
-# two, and that was discovered by looking at a screenshot, not the code: a
-# single order had been taken for granted and it was false.
-#     Unique (92): health x1.10 · damage x1.10 · +2 speed · boost_max +1 · reactive
-#     Apex  (55): +2 speed · health x1.10 · boost_max +2 · damage x1.10 · reactive
-# The browser does NOT use this table: it reads the type of each step from the
-# data itself, step by step. This is here as documentation, and `verificar_stats.py`
-# checks it against the JSON so that it does not silently go stale.
+# The enhancements («Enhancements») are a 5-step track (9 steps on the two
+# Apexes with prestige extension, Mortem Rex and Arctovasilas), only for Unique
+# and Apex. They require level 30 or more. The ORDER of the steps is NOT the
+# same in the two, and that was discovered by looking at a screenshot, not the
+# code: a single order had been taken for granted and it was false.
+#     Unique (93): health x1.10 · damage x1.10 · +2 speed · boost_max +1 · reactive
+#     Apex  (58): +2 speed · health x1.10 · boost_max +2 · damage x1.10 · reactive
+#     Apex ext (2): +2 speed · boost_max +2 · damage x1.10 · health x1.10
+# The browser does NOT use this table: it reads the type and length of each
+# track from the data itself, step by step. This is here as documentation, and
+# `verificar_stats.py` checks it against the JSON so that it does not silently
+# go stale.
 MEJORA_ORDEN = {
     "unique": ("health", "damage", "speed", "boost_max", "moves_reactive"),
     "apex":   ("speed", "health", "boost_max", "damage", "moves_reactive"),
 }
+MEJORA_ORDEN_EXT = ("speed", "boost_max", "damage", "health")
 MEJORA_NIVEL_MIN = 30
 MEJORA_PASOS = 5
+MEJORA_PASOS_EXT = 9
 
 
 # --------------------------------------------------------------------------

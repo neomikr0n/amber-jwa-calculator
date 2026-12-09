@@ -50,7 +50,8 @@ RAIZ = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, RAIZ)
 
 from modelo import (BOOST_FRACCION, BOOST_VELOCIDAD, MEJORA_NIVEL_MIN,
-                    MEJORA_ORDEN, MEJORA_PASOS, MULT_NIVEL, PUNTOS_OMEGA_NIVEL,
+                    MEJORA_ORDEN, MEJORA_ORDEN_EXT, MEJORA_PASOS,
+                    MEJORA_PASOS_EXT, MULT_NIVEL, PUNTOS_OMEGA_NIVEL,
                     TOPE_BOOST_STAT)
 
 from rutas import DATOS, exigir_material, version
@@ -217,12 +218,17 @@ ok("and they are all the Uniques and all the Apex there are",
 
 malPaso = []
 malEvol = []
-sinCinco = []
+malLargo = []
+ext = []
+totalPasos = 0
 for u in conPista:
     mj = cri[u]["mejoras"]
     det = fichas[u]["det"]
-    if len(mj) != MEJORA_PASOS:
-        sinCinco.append("%s: %d steps" % (u, len(mj)))
+    totalPasos += len(mj)
+    if len(mj) == MEJORA_PASOS_EXT:
+        ext.append(u)
+    elif len(mj) != MEJORA_PASOS:
+        malLargo.append("%s: %d steps" % (u, len(mj)))
     # Normalize: the cache stores req as lists, the JSON the same; they are
     # compared as sorted tuples because the order inside `req` means nothing.
     def norm(pasos):
@@ -234,10 +240,11 @@ for u in conPista:
     ev = (det.get("evolutionData") or {}).get(u) or {}
     if norm(mj) != norm(ev.get("enhancements") or []):
         malEvol.append(u)
-ok("all 151 have exactly %d steps" % MEJORA_PASOS, not sinCinco,
-   str(sinCinco[:3]) if sinCinco else "5 steps x 151 = 755 steps")
-ok("cost, requirements and reward of the 755 steps match the cache",
-   not malPaso, str(malPaso[:5]) if malPaso else "755 steps, one by one")
+ok("all 151 have %d steps (or %d on the 2 extended Apexes)" % (MEJORA_PASOS, MEJORA_PASOS_EXT),
+   not malLargo and sorted(ext) == ["arctovasilas", "mortem_rex"] and totalPasos == 763,
+   str(malLargo[:3]) if malLargo else "5 x 149 + 9 x 2 = %d steps (%s)" % (totalPasos, ", ".join(sorted(ext))))
+ok("cost, requirements and reward of the 763 steps match the cache",
+   not malPaso, str(malPaso[:5]) if malPaso else "%d steps, one by one" % totalPasos)
 ok("and they also match the SECOND copy (`evolutionData`)",
    not malEvol, str(malEvol[:5]) if malEvol else "the cache does not contradict itself")
 
@@ -263,11 +270,15 @@ for u in conPista:
     tipo = tuple(p["rwd"]["type"] for p in cri[u]["mejoras"])
     ordenes[cri[u]["rareza"]][tipo] += 1
 
-for rareza in ("unique", "apex"):
-    medido = ordenes[rareza]
-    ok("the %s has ONE single order, and it is the one in MEJORA_ORDEN" % rareza,
-       list(medido) == [tuple(MEJORA_ORDEN[rareza])],
-       "x%d  %s" % (list(medido.values())[0], " -> ".join(medido and list(medido)[0] or ())))
+ok("the unique has ONE single order, and it is the one in MEJORA_ORDEN",
+   list(ordenes["unique"]) == [tuple(MEJORA_ORDEN["unique"])],
+   "x%d  %s" % (sum(ordenes["unique"].values()), " -> ".join(MEJORA_ORDEN["unique"])))
+apex_ext = tuple(MEJORA_ORDEN["apex"]) + tuple(MEJORA_ORDEN_EXT)
+ok("the apex follows MEJORA_ORDEN (5 steps, or 9 with MEJORA_ORDEN_EXT)",
+   set(ordenes["apex"]) == {tuple(MEJORA_ORDEN["apex"]), apex_ext}
+   and ordenes["apex"][tuple(MEJORA_ORDEN["apex"])] == 56
+   and ordenes["apex"][apex_ext] == 2,
+   "x56 (5 steps) + x2 (9 steps: %s)" % " -> ".join(MEJORA_ORDEN_EXT))
 ok("and the two orders are DIFFERENT (the mistake that was fixed)",
    MEJORA_ORDEN["unique"] != MEJORA_ORDEN["apex"],
    "unique starts with health; apex, with speed")
@@ -281,12 +292,12 @@ for u in conPista:
 ESPERADO_VAL = {
     ("unique", "health"): {110: 93}, ("unique", "damage"): {110: 93},
     ("unique", "speed"): {2: 93}, ("unique", "boost_max"): {1: 93},
-    ("apex", "health"): {110: 58}, ("apex", "damage"): {110: 58},
-    ("apex", "speed"): {2: 58}, ("apex", "boost_max"): {2: 58},
+    ("apex", "health"): {110: 60}, ("apex", "damage"): {110: 60},
+    ("apex", "speed"): {2: 60}, ("apex", "boost_max"): {2: 60},
 }
 ok("the reward values are the measured ones (health/damage x1.10 · speed +2)",
    all(dict(valores[k]) == v for k, v in ESPERADO_VAL.items()),
-   "boost_max: +1 in unique (x93), +2 in apex (x58)")
+   "boost_max: +1 in unique (x93), +2 in apex (x60 across 58 creatures)")
 ok("the `moves_reactive` steps each give a different move",
    all(len({p["rwd"]["value"] for p in cri[u]["mejoras"]
             if p["rwd"]["type"] == "moves_reactive"}) == 1 for u in conPista),

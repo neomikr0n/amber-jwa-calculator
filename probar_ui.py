@@ -1258,6 +1258,9 @@ try {
      topePuntos("indoraptor") === 30, "" + topePuntos("indoraptor"));
   cambiarMejora("indoraptor", "mejora", 1);
   ok("and step 4 gives +1, not +2", topePuntos("indoraptor") === 31, "" + topePuntos("indoraptor"));
+  ok("a regular 5-step creature stops at 5 enhancements",
+     mejoraMax("alacranix") === 5 && mejoraMax("indoraptor") === 5,
+     "alacranix=" + mejoraMax("alacranix") + " indoraptor=" + mejoraMax("indoraptor"));
 
   /* The track only exists from level 30 on, and on going down it is SAVED as 0: what
      is seen has to be what is saved, or on reloading something else would appear. */
@@ -1270,6 +1273,23 @@ try {
   ok("the point cap is the level again, with no bonus",
      document.getElementById("stNota").innerText.indexOf("tope = nivel 29") > 0,
      document.getElementById("stNota").innerText.replace(/\s+/g, " "));
+
+  /* Extended 9-step enhancement track (Mortem Rex and Arctovasilas): regular 5-step
+     creatures stay capped at 5, while extended Apexes reach 9 (+4 cap, x1.10^2
+     health & damage, +4 speed). */
+  elegir("mortem_rex"); cero("mortem_rex", 30); pintarStats();
+  ok("Mortem Rex at level 30 allows 9 enhancement steps",
+     mejoraMax("mortem_rex") === 9, "" + mejoraMax("mortem_rex"));
+  for (var i4 = 0; i4 < 9; i4++) cambiarMejora("mortem_rex", "mejora", 1);
+  pintarStats();
+  ok("reaching step 9 adds +4 to the boost cap (+2 at step 3, +2 at step 7)",
+     mejDe("mortem_rex").mejora === 9 && topePuntos("mortem_rex") === 34 &&
+     document.querySelector('#panelStats [data-boost="mejora"][data-paso="1"]').disabled === true,
+     "mejora=" + mejDe("mortem_rex").mejora + " tope=" + topePuntos("mortem_rex"));
+  var stMr = statsDe("mortem_rex", 30, mejDe("mortem_rex"));
+  ok("step 8 and 9 apply the second 10% damage/health and +2 speed (7942 / 3162 / 112)",
+     stMr[0] === 7942 && stMr[1] === 3162 && stMr[2] === 112,
+     "vida=" + stMr[0] + " dano=" + stMr[1] + " vel=" + stMr[2]);
 
   /* ---------- the Omega training points (design «editable grid») ---------- */
   /* The pool is 7 per level and the increment and the cap of each stat are the

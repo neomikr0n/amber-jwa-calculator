@@ -617,6 +617,17 @@ window.addEventListener("load", function(){
        !alertaClavePrototipo.includes(i18n("That file is not valid: ")),
        alertaClavePrototipo || "no alert");
 
+    var invAntesNulo = JSON.stringify(INV);
+    TEXTO_A_IMPORTAR = '{"jwa322":1,"mios":["allosaurus"],"inventario":{"allosaurus":null,"ankylosaurus":[1,2]}}';
+    document.getElementById("btnImport").click();
+    var dt4 = new DataTransfer();
+    dt4.items.add(new File([TEXTO_A_IMPORTAR], "entradas-nulas.json", {type:"application/json"}));
+    ENTRADA.files = dt4.files;
+    ENTRADA.dispatchEvent(new Event("change"));
+    ok("the import ignores null or array creature entries instead of storing them",
+       JSON.stringify(INV) === invAntesNulo,
+       "allosaurus=" + JSON.stringify(INV["allosaurus"]) + " ankylosaurus=" + JSON.stringify(INV["ankylosaurus"]));
+
     HTMLAnchorElement.prototype.click = clickAncla;
     HTMLInputElement.prototype.click = clickInput;
     window.Blob = BlobReal;
@@ -1471,7 +1482,7 @@ os.makedirs(DIR, exist_ok=True)
 os.makedirs(PERFIL, exist_ok=True)
 enlazar_img(os.path.join(DIR, "img"), IMG)
 
-# Are the creature photos here? They are 530 `.webp` files of game artwork and
+# Are the creature photos here? They are 532 `.webp` files of game artwork and
 # they are NOT published with the repository, so a clone does not have them. One
 # check of this test loads every image the page references, and without the files
 # it fails — which on a clone reads as a defect of the page. It is skipped and
@@ -1531,7 +1542,7 @@ if codigo == 2:
 if not HAY_FOTOS:
     print()
     print("RESULT: cannot judge — one check did not run: «all the referenced images load».")
-    print("        The creature photos are 530 `.webp` files of game artwork and they are")
+    print("        The creature photos are 532 `.webp` files of game artwork and they are")
     print("        NOT published with the repository, so on a clone every reference fails")
     print("        and the failure reads like a defect of the page. The other checks DID run")
     print("        and came out green. Exit 2, not a failure — and not a green verdict either,")

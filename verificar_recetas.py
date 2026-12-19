@@ -27,8 +27,8 @@ What it checks, and why
 3. **A hybrid has a block and a non-hybrid does not.** The two counts are
    asserted, so a creature changing type does not pass unnoticed.
 
-4. **The counts are asserted as figures.** 530 creatures, 255 with an
-   Ingredients block, 275 without, 510 ingredient links. And one invariant that
+4. **The counts are asserted as figures.** 532 creatures, 257 with an
+   Ingredients block, 275 without, 514 ingredient links. And one invariant that
    is worth more than the figures: **the ingredient links and the child links
    have to be the SAME number**, because every ingredient link is a child link
    seen from the other side. If they ever differ, the two lists disagree about
@@ -60,11 +60,11 @@ ENLACE = r"/dinodex/([A-Za-z0-9_]+)"
 # The figures this dataset has. They are asserted so that a data change has to
 # be looked at, and so that this script cannot go green on an empty cache.
 ESPERADO = {
-    "criaturas": 530,
-    "con_ingredientes": 255,
+    "criaturas": 532,
+    "con_ingredientes": 257,
     "sin_ingredientes": 275,
-    "enlaces_ingrediente": 510,
-    "paginas": 531,          # the 530 creatures plus the dinodex index
+    "enlaces_ingrediente": 514,
+    "paginas": 533,          # the 532 creatures plus the dinodex index
 }
 
 # The branch n30 asked about. Named here so the report says something about it

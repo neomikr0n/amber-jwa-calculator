@@ -267,7 +267,7 @@ try {
   ok("the card has a large image", !!document.querySelector("#elegida img.grande"));
 
   /* The card redesign (27-sep-2026): portrait at the NATIVE size of the WebP
-     (207x250, measured on the 530 files), the name and the badges on a header
+     (207x250, measured on the 532 files), the name and the badges on a header
      across the top, the ingredients at the foot of the photo, the hatch/cost/cap
      line in the photo's tooltip, and «Your data» (the three fields that used to
      be section 2) to the right of the photo. Everything is MEASURED. */
@@ -1072,7 +1072,7 @@ try {
   }
 
   /* The card of the chosen creature. The zone pill only has to show up if it
-     says something: in a hybrid its source is `none` (254 of the 530) and «sin fuente en
+     says something: in a hybrid its source is `none` (256 of the 532) and «sin fuente en
      el mapa» is noise — a hybrid is not searched for, it is fused. It is checked with
      the independent criterion: empty ingredients, or a real source in the model. */
   var faltan = [], sobran = [], nBase = 0, nHib = 0;
@@ -1106,11 +1106,11 @@ try {
      faltan.length ? faltan.length + " without pill: " + faltan.slice(0, 6).join(", ") : "none of " + nBase + " base");
   ok("and it is not superfluous in any hybrid without a source", sobran.length === 0,
      sobran.length ? sobran.length + " with a filler pill: " + sobran.slice(0, 6).join(", ") : "none of " + nHib + " hybrids");
-  ok("the 530 split between 275 without ingredients and 255 hybrids", nBase === 275 && nHib === 255,
+  ok("the 532 split between 275 without ingredients and 257 hybrids", nBase === 275 && nHib === 257,
      nBase + " base + " + nHib + " hybrids = " + (nBase + nHib));
-  ok("all 530 show their class badge before the name", sinClase.length === 0,
+  ok("all 532 show their class badge before the name", sinClase.length === 0,
      sinClase.length ? sinClase.length + " without badge: " + sinClase.slice(0, 6).join(", ")
-                     : "530 with badge, from the class in the data");
+                     : "532 with badge, from the class in the data");
   ok("and the badge is the file of ITS class, not another one", claseMal.length === 0,
      claseMal.length ? claseMal.slice(0, 6).join(" ;; ") : "the 7 files of img/clase/");
   ok("and the class is named in words (Spanish), not left as the raw code",
@@ -1600,6 +1600,55 @@ try {
      made this test fall over —with an `el is null`— as soon as someone
      touched the order of the checks. */
   elegir("indoraptor");
+  /* Regression checks: title version, leftover DNA in maxNivel/.maxn, btnGuardar
+     target reset on remove, and out-of-range objetivo clamping in pintarMios. */
+  ok("document.title strips the header JWA badge instead of repeating it",
+     !/^Amber JWA /.test(document.title) && document.title.indexOf("Amber \u2014 ") === 0,
+     document.title);
+  elegir("indoraptor");
+  fijar("indoraptor", "nivel", 21); fijar("indoraptor", "adn", 199);
+  document.getElementById("nivelObj").value = 23;
+  fijarObjetivo();
+  var mn199 = (document.getElementById("maxNivel").innerText || "").replace(/\s+/g, " ");
+  var ar199 = (document.querySelector("#arbolCuerpo .nodo.raiz .maxn").innerText || "").replace(/\s+/g, " ");
+  ok("maxNivel and tree .maxn subtract held DNA (51 missing, not 150)",
+     /Te faltan 51 ADN/.test(mn199) && /le faltan 51/.test(ar199),
+     "calc=" + mn199 + " || tree=" + ar199);
+  if (!esMia("indoraptor")) document.getElementById("btnGuardar").click();
+  document.getElementById("btnGuardar").click(); // remove from My creatures
+  ok("removing from My creatures on the calculator resets the target slider to 35",
+     Number(document.getElementById("nivelObj").value) === 35 && !INV["indoraptor"],
+     "slider=" + document.getElementById("nivelObj").value + " inv=" + JSON.stringify(INV["indoraptor"]));
+  INV["indoraptor"] = {nivel: 21, adn: 0, creado: true, objetivo: 40};
+  MIS = ["indoraptor"];
+  pintarMios();
+  var filaClamp = document.querySelector("#miosCuerpo tbody tr");
+  ok("pintarMios clamps an imported objetivo above 35 down to 35",
+     filaClamp && filaClamp.children[7].textContent.trim() === "35",
+     filaClamp ? filaClamp.children[7].textContent.trim() : "(no row)");
+  MIS = []; delete INV["indoraptor"];
+
+  /* Regression check: btnCat clamps negative DNA inputs to 0. */
+  document.getElementById("cComun").value = -500;
+  document.getElementById("cRara").value = 0;
+  document.getElementById("cEpica").value = 0;
+  document.getElementById("cLegend").value = 0;
+  document.getElementById("btnCat").click();
+  var catNeg = (document.getElementById("catSalida").innerText || "").replace(/\s+/g, " ");
+  ok("catalyst planner clamps negative DNA inputs to 0",
+     /Mete algo de ADN|Enter some DNA/.test(catNeg),
+     catNeg.slice(0, 120));
+  document.getElementById("cComun").value = "";
+  /* Spot-check the new Dec 2026 chain: arsionosaurus -> arsionotops -> arsicosaurus_lux. */
+  ok("new Arsicosaurus Lux and Arsionotops chain is wired in C",
+     !!C["arsicosaurus_lux"] && !!C["arsionotops"] &&
+     C["arsicosaurus_lux"][5].indexOf("arsionotops") >= 0 &&
+     C["arsicosaurus_lux"][5].indexOf("styracosaurus_lux") >= 0 &&
+     C["arsionotops"][5].indexOf("arsionosaurus") >= 0 &&
+     C["arsionotops"][5].indexOf("centroceratops") >= 0,
+     C["arsicosaurus_lux"] ? JSON.stringify(C["arsicosaurus_lux"][5]) : "(missing)");
+
+  elegir("indoraptor");
   document.querySelector('nav button[data-t="arbol"]').click();
   pintarArbol();
   var ingFoco = document.querySelector("#arbolCuerpo .nodo:not(.raiz) input[data-campo='adn']");
@@ -1668,7 +1717,7 @@ os.makedirs(PERFIL, exist_ok=True)
 # the images are referenced as img/<uuid>.webp, relative to the HTML
 enlazar_img(os.path.join(DIR, "img"), IMG)
 
-# Are the creature photos here? They are 530 `.webp` files of game artwork and
+# Are the creature photos here? They are 532 `.webp` files of game artwork and
 # they are NOT published with the repository, so a clone does not have them. One
 # check of this test loads every image the page references, and without the files
 # it fails — which on a clone reads as a defect of the page. It is skipped and
@@ -1816,7 +1865,7 @@ window.addEventListener("load", function(){
       RES.push("SKIPPED the photos load and are visible: " + imgs.length +
                " references, and no photo to load: they are not in the repository");
     }
-    // the tree can still be lazy: 530 files at once, no
+    // the tree can still be lazy: 532 files at once, no
     var vagas = document.querySelectorAll('#arbolCuerpo img[loading="lazy"]').length;
     RES.push("   (informational) lazy images in the tree: " + vagas);
   } catch(e){ RES.push("!! EXCEPTION " + e.message); FALLOS++; }
@@ -2105,7 +2154,7 @@ if codigo_final == 2:
 if not HAY_FOTOS:
     print()
     print("RESULT: cannot judge — the checks that load the creature photos did not run.")
-    print("        `img/*.webp` is 530 files of game artwork and it is NOT published with the")
+    print("        `img/*.webp` is 532 files of game artwork and it is NOT published with the")
     print("        repository, so on a clone there is nothing to load and those checks would")
     print("        fail, which reads like a defect of the page. They are in the main pass")
     print("        («all the image files load and decode») and in the strip pass («the photos")

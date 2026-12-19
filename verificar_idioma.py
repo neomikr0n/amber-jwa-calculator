@@ -122,7 +122,7 @@ window.addEventListener("load", function(){
      scanned, titles and placeholders included, which is where the Spanish leaked
      in the first place. */
   try {
-    MIS = ["indoraptor", "allosaurus", "ankylos_lux"]; pintarFotos();
+    MIS = ["indoraptor", "allosaurus", "ankylos_lux"]; pintarFotos(); pintarMios();
     elegir("indoraptor");
     function poner(id, v){ var e = document.getElementById(id); e.value = v;
       e.dispatchEvent(new Event("input", {bubbles:true})); }
@@ -132,6 +132,9 @@ window.addEventListener("load", function(){
   } catch (e) {
     ok("the scenario used for the language scan could be built", false, e.message);
   }
+  ok("document.title does not repeat JWA version",
+     document.title.indexOf(NOMBRE_APP + " \u2014 ") === 0 && !/^Amber JWA /.test(document.title),
+     document.title);
   if (lang === "en"){
     var texto = document.body.innerText;
     document.querySelectorAll("[title],[placeholder],[aria-label]").forEach(function(el){
@@ -139,10 +142,18 @@ window.addEventListener("load", function(){
         var v = el.getAttribute(a); if (v) texto += "\n" + v;
       });
     });
-    var re = /\b(Escribe|Llevar|Pone|Criar|subir|subes|compartida|compartidas|fusionar|publicar|recién|santuario|combate|tuyo|Elige|Todavía|nace|Resultado|Necesitas)\b/;
+    var re = /\b(Escribe|Llevar|Pone|Criar|subir|subes|compartida|compartidas|fusionar|publicar|recién|santuario|combate|tuyo|Elige|Todavía|nace|Resultado|Necesitas|Importadas)\b/;
     var m = re.exec(texto);
     ok("the English interface has no Spanish fragment left", !m,
-       m ? "found «" + m[0] + "»" : "none of the 19 markers");
+       m ? "found «" + m[0] + "»" : "none of the 20 markers");
+    var rTxt = (document.getElementById("resultado").innerText || "").replace(/\s+/g, " ");
+    var mTxt = (document.getElementById("miosResumen").innerText || "").replace(/\s+/g, " ");
+    ok("calculator and My creatures subtitles have no Spanish prepositions",
+       rTxt.indexOf("from level 21 to 30") >= 0 &&
+       rTxt.indexOf("at 22 DNA per fusion") >= 0 &&
+       mTxt.indexOf("in 3 creatures") >= 0 &&
+       i18n("Imported ") === "Imported ",
+       rTxt.slice(0, 120) + " || " + mTxt);
   }
   RES.push(FALLOS ? ("=== FALLOS: " + FALLOS + " ===") : "=== TODO OK ===");
   var p = document.createElement("pre"); p.id = "__diag";

@@ -26,7 +26,7 @@ What it checks, and why
 6. **Every creature that is darted on the map is one you go and find.** The
    report's darting column is computed on the DNA a creature needs, and that only
    makes sense for creatures whose DNA comes out of a dart. Measured: none of the
-   255 hybrids has a darting location, so «darted on the map» and «has no
+   257 hybrids has a darting location, so «darted on the map» and «has no
    ingredients» cannot disagree.
 
     python3 verificar_fuentes.py     -> 0 if everything matches, 1 if not
@@ -176,7 +176,7 @@ ok("and none of them is a hybrid: they are the ones you must go and find",
 # anything unclassified into «sanctuary only». The numbers came out, but by
 # accident. Here the category is computed once and asserted whole.
 print()
-print("=== 4. where each creature comes from (530) ===")
+print("=== 4. where each creature comes from (532) ===")
 D, Cm = set(LOC_DARDEO), set(LOC_COMBATE)
 
 
@@ -203,20 +203,20 @@ print("      %-12s %6s %8s %8s" % ("category", "all", "no ing", "hybrids"))
 for k in ("dardeo", "combate", "ambos", "santuario", "sin fuente"):
     print("      %-12s %6d %8d %8d" % (k, reparto[k], repartoBase[k], repartoHib[k]))
 
-ESPERADO = {"dardeo": 149, "combate": 108, "ambos": 1, "santuario": 4, "sin fuente": 268}
-ok("the 530 split into the five categories",
-   sum(reparto.values()) == len(cri) == 530,
+ESPERADO = {"dardeo": 149, "combate": 108, "ambos": 1, "santuario": 4, "sin fuente": 270}
+ok("the 532 split into the five categories",
+   sum(reparto.values()) == len(cri) == 532,
    "%d = %d creatures" % (sum(reparto.values()), len(cri)))
 ok("and each count is the measured one", all(reparto[k] == v for k, v in ESPERADO.items()),
    " | ".join("%s %d (expected %d)" % (k, reparto[k], v)
               for k, v in ESPERADO.items() if reparto[k] != v) or
    "darting %d · combat %d · both %d · sanctuary %d · no source %d"
    % tuple(reparto[k] for k in ("dardeo", "combate", "ambos", "santuario", "sin fuente")))
-ok("the 275 with no ingredients and the 255 hybrids add up to the 530",
-   len(base) == 275 and len(hib) == 255 and len(base) + len(hib) == len(cri),
+ok("the 275 with no ingredients and the 257 hybrids add up to the 532",
+   len(base) == 275 and len(hib) == 257 and len(base) + len(hib) == len(cri),
    "%d + %d = %d" % (len(base), len(hib), len(base) + len(hib)))
-ok("of the hybrids, 254 do not appear on the map and 1 does (Purrolyth)",
-   repartoHib["sin fuente"] == 254 and repartoHib["combate"] == 1,
+ok("of the hybrids, 256 do not appear on the map and 1 does (Purrolyth)",
+   repartoHib["sin fuente"] == 256 and repartoHib["combate"] == 1,
    "no source %d, combat %d" % (repartoHib["sin fuente"], repartoHib["combate"]))
 ok("the 4 sanctuary ones have no ingredients, and they are the only ones",
    repartoBase["santuario"] == 4 and repartoHib["santuario"] == 0,
@@ -243,7 +243,7 @@ in that column would be advice to go and hunt something that does not appear on
 the map.
 
 It is not a truism, it is a property of the data, and it is measured here: none
-of the 255 hybrids has a darting location. 149 are darted and nothing else, and 1
+of the 257 hybrids has a darting location. 149 are darted and nothing else, and 1
 —Moros Intrepidus, epic, with a continental zone AND a Strike Tower— has both, so
 the column counts 150 and not 149.
 """

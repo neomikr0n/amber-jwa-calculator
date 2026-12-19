@@ -166,7 +166,7 @@ TOPES_ADN = {"common": 850000, "rare": 250000, "epic": 85000,
 # --------------------------------------------------------------------------
 # The `stats` carried by each creature in the data are LEVEL 26 values, and this
 # is not our inference: the source states it in the "Compare Creatures" link,
-# which carries `compare?ck=0__<uuid>__26` on all 530 entries. Two more facts
+# which carries `compare?ck=0__<uuid>__26` on all 532 entries. Two more facts
 # agree: the level-26 multiplier is exactly 1.000000 (see MULT_NIVEL) and the
 # rendered text of the entry shows those same numbers (alacranix: 4250 / 1650 /
 # 115 / 40% / 15% / 125%, identical to the JSON). `verificar_stats.py` checks
@@ -214,8 +214,8 @@ TOPE_BOOST_STAT = 20
 # and Apex. They require level 30 or more. The ORDER of the steps is NOT the
 # same in the two, and that was discovered by looking at a screenshot, not the
 # code: a single order had been taken for granted and it was false.
-#     Unique (93): health x1.10 · damage x1.10 · +2 speed · boost_max +1 · reactive
-#     Apex  (58): +2 speed · health x1.10 · boost_max +2 · damage x1.10 · reactive
+#     Unique (94): health x1.10 · damage x1.10 · +2 speed · boost_max +1 · reactive
+#     Apex  (59): +2 speed · health x1.10 · boost_max +2 · damage x1.10 · reactive
 #     Apex ext (2): +2 speed · boost_max +2 · damage x1.10 · health x1.10
 # The browser does NOT use this table: it reads the type and length of each
 # track from the data itself, step by step. This is here as documentation, and
@@ -246,7 +246,7 @@ MEJORA_PASOS_EXT = 9
 #   - COMBAT: its DNA comes from fighting (Arena, Strike Towers, Raid,
 #     Alliance Missions). It is not a darting zone and it cannot be presented
 #     as if it were one.
-#   - SANCTUARY: passive placement, neither darting nor combat. NONE of the 530
+#   - SANCTUARY: passive placement, neither darting nor combat. NONE of the 532
 #     has it as its only source (measured), so it is omitted without losing
 #     anything.
 #   - `none`: it does not appear on the map. They are omega and event creatures.

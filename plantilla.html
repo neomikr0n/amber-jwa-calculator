@@ -399,6 +399,9 @@ const I18N_ES = {
   " to level up + ": " por subir + ",
   " to fuse": " por fusionar",
   " of ": " de ",
+  " to ": " a ",
+  "at ": "a ",
+  "Imported ": "Importadas ",
   /* --- darting: the player level and the sessions column ---
      The hover texts are long on purpose. «Sessions» alone does not say that a
      session has a cap, that the cap moves with the player level, or that the
@@ -1130,7 +1133,7 @@ button.ir.rc-omega{color:var(--r-omega)}
    portrait on the left and, to its right, the fields of «Your data» (what used
    to be section 2). The ingredients go at the foot of the photo and the
    hatch/cost/cap line stays in the photo's tooltip. The portrait is 207x250, the
-   NATIVE size of the WebP (measured on the 530 files): the double of the old
+   NATIVE size of the WebP (measured on the 532 files): the double of the old
    104x126 would be 208x252, and the native size is the largest that is not
    upscaled. */
 .ficha{display:flex;flex-direction:column;gap:14px}
@@ -1607,7 +1610,7 @@ const rangoRareza = r => { const i = ORDEN_RAREZA.indexOf(r); return i < 0 ? 99 
 const TIPOS   = {non_hybrid:"Non-Hybrid",hybrid:"Hybrid",super_hybrid:"Super Hybrid",mega_hybrid:"Mega Hybrid",giga_hybrid:"Giga Hybrid"};
 
 /* ---------- the class of a creature (fierce, cunning, resilient…) ---------- */
-/* `clase` is a datum in the 530 creatures and takes seven values: the four single
+/* `clase` is a datum in the 532 creatures and takes seven values: the four single
    ones and three combinations joined with «_». `wild_card` carries an underscore
    of its own, so splitting the code by «_» would cut it in half: the label is
    built token by token from this map, which is also the only place that knows
@@ -1669,7 +1672,7 @@ const compartida = n => LANG === "es" ? (n === 1 ? " compartida" : " compartidas
        presented as a darting zone. Only 2 creatures have both things.
      - NO SOURCE: omega and event creatures, which do not appear on the map.
    The sanctuary is omitted on purpose: it is passive placement, not a zone. It
-   can be omitted without losing anything because NONE of the 530 has it as the
+   can be omitted without losing anything because NONE of the 532 has it as the
    only source, and `verificar_fuentes.py` checks that on every pass.          */
 const etiqLoc = c => M.locEtiquetas[c] || c;
 /* The paleo.gg label carries the time slot stuck to it («Local Area 3 | All
@@ -1696,7 +1699,7 @@ function zonaTitulo(u){
   if (!f.length) return i18n("No origin data in the source");
   return i18n("In-game sources: ") + f.map(etiqLoc).join(" · ");
 }
-/* Does the zone add anything here? Of the 530, 254 are hybrids and their
+/* Does the zone add anything here? Of the 532, 256 are hybrids and their
    source is `none`: those are not looked for on the map, they are fused, so
    telling them «no source on the map» is noise. The pill is shown only when it
    says something: always on the ones that have no ingredients (it is exactly
@@ -1864,7 +1867,7 @@ const ENT_CAMPO = {vida:"tVida", dano:"tDano", velocidad:"tVel",
 const ENT_CAMPOS = M.statsOrden.map(k => ENT_CAMPO[k]);
 const MEJ_CAMPOS = ["bVida", "bDano", "bVel", "mejora"].concat(ENT_CAMPOS);
 /* The enhancement track of a creature, or null if it does not have one (379 of
-   the 530: only Unique and Apex carry it). */
+   the 532: only Unique and Apex carry it). */
 const PISTA = u => (C[u] && C[u][9]) || null;
 
 /* The cap bonus that the ALREADY applied enhancements give: the sum of the
@@ -2089,7 +2092,7 @@ const imgDe = u => imgEnLinea("img/" + u + ".webp");
    appeared in their place, while eager clones of the SAME addresses loaded
    without a problem (that is, the files were fine and the bug was the `lazy`).
    For the tree and the tables it is still `lazy`, which is what avoids
-   requesting 530 files at once. */
+   requesting 532 files at once. */
 const foto = (u, clase, tam, ansiosa) => {
   const c = C[u];
   return '<img class="'+clase+'" src="'+imgDe(u)+'" alt="'+esc(c?c[0]:u)+'"'+
@@ -3269,7 +3272,7 @@ function calcular(){
     if (mx.nivel >= hasta){
       mh += i18n(" <b style=\"color:var(--verde)\">You now have enough for the target ")+hasta+'.</b>';
     } else {
-      const falta = costeADN(r, desde, hasta, sinCrear) - mx.gastado;
+      const falta = Math.max(0, adnNec - tengo);
       mh += i18n(" You are missing <b style=\"color:var(--ambar)\">")+nf(falta)+i18n(" DNA</b> for level ")+hasta+'.';
     }
     mh += '</div>';
@@ -3283,7 +3286,7 @@ function calcular(){
 
   document.getElementById("maxNivel").innerHTML = mh;
   let h = '<div class="panel"><h2>'+i18n("2 · Result")+'</h2><div class="cifras">';
-  h += i18n("<div class=\"cifra al\"><div class=\"k\">DNA needed</div><div class=\"v\">")+nf(adnNec)+i18n("</div><div class=\"n\">from ")+(sinCrear?i18n("not created"):i18n("level ")+desde)+' a '+hasta+'</div></div>';
+  h += i18n("<div class=\"cifra al\"><div class=\"k\">DNA needed</div><div class=\"v\">")+nf(adnNec)+i18n("</div><div class=\"n\">from ")+(sinCrear?i18n("not created"):i18n("level ")+desde)+i18n(" to ")+hasta+'</div></div>';
   h += '<div class="cifra '+(deficit>0?"wa":"al")+'"><div class="k">'+i18n("DNA missing")+'</div><div class="v">'+nf(deficit)+'</div><div class="n">'+i18n("you have ")+nf(tengo)+'</div></div>';
   h += i18n("<div class=\"cifra\"><div class=\"k\">Coins</div><div class=\"v\">")+nf(monNec)+i18n("</div><div class=\"n\">only from leveling up</div></div>");
   h += '</div>';
@@ -3298,7 +3301,7 @@ function calcular(){
     const nivelIng = M.minIngrediente[r];
     h += i18n("<h2 style=\"margin-top:20px\">Fusions needed</h2>");
     h += '<div class="cifras">';
-    h += i18n("<div class=\"cifra\"><div class=\"k\">Fusions</div><div class=\"v\">")+nf(f)+'</div><div class="n">a '+M.media+i18n(" DNA per fusion</div></div>");
+    h += i18n("<div class=\"cifra\"><div class=\"k\">Fusions</div><div class=\"v\">")+nf(f)+'</div><div class="n">'+i18n("at ")+M.media+i18n(" DNA per fusion</div></div>");
     h += i18n("<div class=\"cifra\"><div class=\"k\">Fusion coins</div><div class=\"v\">")+nf(f*(M.monedasFusion[r]||0))+'</div><div class="n">'+nf(M.monedasFusion[r])+i18n(" per fusion</div></div>");
     h += i18n("<div class=\"cifra\"><div class=\"k\">Ingredient level</div><div class=\"v\">")+nivelIng+i18n("</div><div class=\"n\">minimum required</div></div>");
     h += '</div>';
@@ -3343,9 +3346,11 @@ function calcular(){
          it would look like the button had done nothing — the same reason given
          at the × of «My creatures», and the same behaviour, so the two ends do
          not disagree. The target written by the slider goes with it: the record
-         that held it is the one being deleted. */
+         that held it is the one being deleted, so the slider goes back to 35
+         before recalculating. */
       quitarMia(u);
       delete INV[u];
+      ponerObjetivoEnDeslizador(u);
       guardar(); refrescar(); pintarLista();
     } else {
       /* The only place that adds to «My creatures»: only the chosen creature,
@@ -3358,15 +3363,6 @@ function calcular(){
       anadirMia(u);
       guardar(); refrescar(); pintarLista();
     }
-    /* THE CARD IS REPAINTED, and not just the button's label. `calcular()` builds
-       this card, and it is the only way the OTHER texts that depend on whether
-       the creature is saved — there are none today, but the tree and the list
-       already hang off the same state — cannot drift from the button.
-       Repainting also means the button comes back saying the opposite, so there
-       is no confirmation text to put up and take down 1,4 s later: the new label
-       IS the confirmation, and it stays because it is the state and not a
-       message. */
-    calcular();
   };
 
   pintarArbol();
@@ -3510,7 +3506,7 @@ function pintarArbol(){
     } else {
       mn = i18n("With its <b>")+nf(n.tengo)+i18n("</b> DNA it reaches <b>level ")+mx.nivel+'</b>' +
            (mx.nivel >= n.objetivo ? i18n(" <span style=\"color:var(--verde)\">— already meets the target ")+
-             n.objetivo+'</span>' : i18n(" — it is missing <b>")+nf(costeADN(n.rareza, n.desde, n.objetivo, !n.creado) - mx.gastado)+
+             n.objetivo+'</span>' : i18n(" — it is missing <b>")+nf(Math.max(0, costeADN(n.rareza, n.desde, n.objetivo, !n.creado) - n.tengo))+
              i18n("</b> DNA for level ")+n.objetivo);
     }
     s += campos(n);
@@ -3645,7 +3641,7 @@ function pintarMios(){
     for (const u of us){
       if (!C[u]) continue;
       const r = C[u][1], m = minLv(r), inv = invDe(u);
-      const hasta = Math.max((INV[u] && INV[u].objetivo) || 35, m);
+      const hasta = Math.max(m, Math.min(35, Number(INV[u] && INV[u].objetivo) || 35));
       const desde = inv.creado ? Math.max(inv.nivel, m) : 0;
       const adnNec = costeADN(r, desde, hasta, !inv.creado);
       const deficit = Math.max(0, adnNec - inv.adn);
@@ -3692,7 +3688,7 @@ function pintarMios(){
       guardar(); refrescar(); pintarLista();
     });
     document.getElementById("miosResumen").innerHTML =
-      i18n("<div class=\"cifra wa\"><div class=\"k\">Pending DNA</div><div class=\"v\">")+nf(tAdn)+'</div><div class="n">en '+us.length+i18n(" creatures</div></div>")+
+      i18n("<div class=\"cifra wa\"><div class=\"k\">Pending DNA</div><div class=\"v\">")+nf(tAdn)+'</div><div class="n">'+i18n("in ")+us.length+i18n(" creatures</div></div>")+
       i18n("<div class=\"cifra\"><div class=\"k\">Coins</div><div class=\"v\">")+nf(tMon)+'</div></div>'+
       i18n("<div class=\"cifra\"><div class=\"k\">Fusions</div><div class=\"v\">")+nf(tFus)+'</div></div>';
     return;
@@ -3716,10 +3712,10 @@ document.addEventListener("click", e => {
 /* ---------- catalysts ---------- */
 const PESO = {common:1, rare:4, epic:15, legendary:50};
 document.getElementById("btnCat").onclick = () => {
-  const c = Number(document.getElementById("cComun").value)||0;
-  const r = Number(document.getElementById("cRara").value)||0;
-  const e = Number(document.getElementById("cEpica").value)||0;
-  const l = Number(document.getElementById("cLegend").value)||0;
+  const c = Math.max(0, Number(document.getElementById("cComun").value)||0);
+  const r = Math.max(0, Number(document.getElementById("cRara").value)||0);
+  const e = Math.max(0, Number(document.getElementById("cEpica").value)||0);
+  const l = Math.max(0, Number(document.getElementById("cLegend").value)||0);
   const pts = c*1 + r*4 + e*15 + l*50;
   const total = c+r+e+l;
   if (!total){ document.getElementById("catSalida").innerHTML = i18n("<p class=\"vacio-txt\">Enter some DNA.</p>"); return; }
@@ -3825,11 +3821,16 @@ document.getElementById("btnImport").onclick = () => {
            It is not carried over to the store either — the moment a creature was
            last touched is not the moment of an export, and mixing the two would
            make the stamp mean nothing. */
-        const datos = (d.jwa322 && d.inventario && typeof d.inventario === "object")
+        const datos = (d.jwa322 && d.inventario && typeof d.inventario === "object" && !Array.isArray(d.inventario))
                       ? d.inventario : d;
         const lista = (d.jwa322 && Array.isArray(d.mios)) ? d.mios : Object.keys(datos);
         let n = 0;
-        for (const k of Object.keys(datos)) if (esUuidDeCriatura(k)) { INV[k] = datos[k]; n++; }
+        for (const k of Object.keys(datos)) {
+          if (esUuidDeCriatura(k) && datos[k] && typeof datos[k] === "object" && !Array.isArray(datos[k])) {
+            INV[k] = datos[k];
+            n++;
+          }
+        }
         /* What is imported can bring enhancement points that do not fit with the level
            it brings, or a track below level 30. It is bounded BEFORE saving:
            otherwise, on reload something other than what was seen on importing
@@ -3842,7 +3843,7 @@ document.getElementById("btnImport").onclick = () => {
            not, the card would keep the old target. */
         if (elegido) ponerObjetivoEnDeslizador(elegido);
         guardar(); refrescar(); pintarLista();
-        alert("Importadas " + n + i18n(" creatures, ") + s + i18n(" added to «My Creatures»."));
+        alert(i18n("Imported ") + n + i18n(" creatures, ") + s + i18n(" added to «My Creatures»."));
       } catch(e){ alert(i18n("That file is not valid: ") + e.message); }
     };
     fr.readAsText(f);
@@ -3922,7 +3923,7 @@ pintarStats();
    verificar_version.py is what checks it. */
 const TITULO = {en: "Jurassic World Alive __VERSION__ DNA calculator",
                 es: "calculadora de ADN de Jurassic World Alive __VERSION__"};
-const NOMBRE_APP = document.querySelector("h1").textContent.replace(/\s*JWA 3\.23\s*$/, "").trim();
+const NOMBRE_APP = "__NOMBRE__";
 
 function aplicarIdioma(){
   document.documentElement.lang = LANG;

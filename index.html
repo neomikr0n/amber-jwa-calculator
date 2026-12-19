@@ -325,6 +325,8 @@ const I18N_ES = {
   "Catalysts": "Catalizadores",
   "1 · The creature": "1 · La criatura",
   "Pick a creature in the search box above to see its stats.": "Elige una criatura en el buscador de arriba para ver sus stats.",
+  "Select a creature": "Elige una criatura",
+  "Search by name above or click one in «My creatures» to load its calculator, fusion tree and stats.": "Busca por nombre arriba o pulsa una en «Mis criaturas» para cargar su calculadora, árbol de fusión y stats.",
   "Current level": "Nivel actual",
   "2 · Result": "2 · Resultado",
   "0 = not created": "0 = sin crear",
@@ -451,7 +453,7 @@ function i18n(texto, params){
      white and light up the screen with a flash. */
   color-scheme:dark;
   --bg:#000000; --panel:#0a0806; --panel2:#14100a; --borde:#33261a;
-  --tx:#f7ecdc; --tx2:#bda284; --tx3:#8a7154;
+  --tx:#f7ecdc; --tx2:#bda284; --tx3:#a08668;
   /* --marca is the BRAND colour of the interface: active tab, main buttons,
      focus, headings. It is the only thing that changes between themes besides
      backgrounds, borders and text. The brand here is ORANGE (#ff6d1f) and not
@@ -519,7 +521,7 @@ function i18n(texto, params){
    user asked for them on the amber palette, and this one is kept as it was. */
 :root[data-tema="boring"]{
   --bg:#0f1117; --panel:#171a23; --panel2:#1d212c; --borde:#272c3a;
-  --tx:#e6e9ef; --tx2:#8b93a7; --tx3:#5f6879;
+  --tx:#e6e9ef; --tx2:#8b93a7; --tx3:#828b9c;
   --marca:#4ade80; --acc-tx:#06210f;
   --hueco:#0d1017; --informe:#12151d; --rama:#333a4b; --punteado:#3a4256;
   --raiz-bg:#16241c; --raiz-borde:#2f4a3a;
@@ -817,7 +819,7 @@ function i18n(texto, params){
 /* 5 · Amber-Cinema — near-black, hairlines, a vignette and quiet typography. */
 :root[data-tema="cinema"]{
   --bg:#050506; --panel:#0b0b0f; --panel2:#101016; --borde:rgba(255,255,255,.09); --hueco:#08080b;
-  --informe:#09090d; --tx2:#a49c92; --tx3:#736c63;
+  --informe:#09090d; --tx2:#a49c92; --tx3:#878077;
   --rama:rgba(255,255,255,.10); --punteado:rgba(255,255,255,.14);
   --raiz-bg:#141013; --raiz-borde:rgba(255,170,64,.32);
 }
@@ -891,8 +893,8 @@ header .idioma button{
   font:600 10.5px/1 inherit;letter-spacing:.09em;padding:8px 10px;
 }
 header .idioma button + button{border-left:1px solid var(--borde)}
-header .idioma button[aria-pressed=true]{background:var(--marca);color:#fff}
-header .idioma button:hover{color:var(--tx)}
+header .idioma button[aria-pressed=true]{background:var(--marca);color:var(--acc-tx)}
+header .idioma button:not([aria-pressed=true]):hover{color:var(--tx)}
 /* The switch and the repository link, in one wrapper. The link's height is NOT
    written down anywhere: `align-items:stretch` makes it exactly as tall as the
    switch, so the two line up along their top and bottom edges — the bottom one
@@ -964,7 +966,11 @@ nav button.on{color:var(--marca);border-bottom-color:var(--marca)}
      (`flex:0 1 auto` plus `min-width:0`, because a flex item's automatic minimum
      is its content) and then its two controls break onto a second line. At any
      width where they already fit, none of this does anything. */
-  header .controles{flex:0 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+  header .controles{flex:0 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-start;gap:12px}
+  nav button{min-height:40px;padding:10px 13px}
+  .st-b{width:34px;height:34px;flex:0 0 34px;font-size:17px}
+  .st-mej .st-b{width:38px;height:38px;flex:0 0 38px}
+  #s-cat .cat-acc button.acc{width:100%}
 }
 section{display:none}
 section.on{display:block}
@@ -973,7 +979,8 @@ section.on{display:block}
 .panel{background:var(--panel);border:1px solid var(--borde);border-radius:10px;padding:16px;margin-bottom:16px}
 .panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--tx2);margin:0 0 13px;font-weight:600}
 .grid{display:grid;gap:14px}
-@media(min-width:820px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+.g4{grid-template-columns:repeat(2,1fr);align-items:end}
+@media(min-width:820px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}}
 
 /* forms */
 label{display:block;font-size:12px;color:var(--tx2);margin-bottom:5px}
@@ -982,6 +989,9 @@ input[type=text],input[type=number],select{
   border-radius:7px;padding:9px 11px;font-size:14px;font-family:inherit;
 }
 input:focus,select:focus{outline:0;border-color:var(--marca)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{
+  outline:2px solid var(--marca);outline-offset:2px;
+}
 input[type=range]{width:100%;accent-color:var(--marca)}
 button.acc{
   background:var(--marca);color:var(--acc-tx);border:0;border-radius:7px;padding:10px 16px;
@@ -1046,7 +1056,7 @@ button.gh:hover{color:var(--tx);border-color:var(--tx3)}
 .cifra{background:var(--panel2);border:1px solid var(--borde);border-radius:9px;padding:12px}
 .cifra .k{font-size:11px;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
 .cifra .v{font-size:20px;font-weight:650;letter-spacing:-.4px}
-.cifra .n{font-size:11px;color:var(--tx3);margin-top:3px}
+.cifra .n{font-size:11.5px;color:var(--tx3);margin-top:3px}
 .cifra.al .v{color:var(--verde)}
 .cifra.wa .v{color:var(--ambar)}
 .cifra.ro .v{color:var(--rojo)}
@@ -1078,6 +1088,12 @@ button.gh:hover{color:var(--tx);border-color:var(--tx3)}
 .arbol .maxn{font-size:11.5px;color:var(--tx3);margin-top:5px}
 .arbol .maxn b{color:var(--tx)}
 .vacio-txt{color:var(--tx3);font-size:13.5px}
+.vacio-elegida{
+  display:flex;flex-direction:column;justify-content:center;gap:6px;height:100%;min-height:148px;
+  padding:20px;border:1px dashed var(--punteado);border-radius:10px;background:var(--informe);
+}
+.vacio-elegida b{font-size:15px;color:var(--tx);font-weight:600}
+.vacio-elegida span{font-size:13px;color:var(--tx2);line-height:1.5;max-width:44ch}
 
 /* thumbnail in the search box and in the table */
 .mini{
@@ -1186,7 +1202,7 @@ button.ir.rc-omega{color:var(--r-omega)}
   padding:14px 16px;margin-top:16px;
 }
 .informe h3{margin:0 0 5px;font-size:13px;letter-spacing:.4px;color:var(--marca)}
-.informe .sub{font-size:11.5px;color:var(--tx3);line-height:1.65;margin-bottom:13px}
+.informe .sub{font-size:12px;color:var(--tx3);line-height:1.65;margin-bottom:13px}
 .informe table{margin-top:2px;font-size:12.5px}
 .informe td{padding:6px 9px}
 .informe tr.raiz-fila td{background:var(--raiz-bg)}
@@ -1245,6 +1261,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   text-transform:none;cursor:help;vertical-align:middle;margin-left:6px;
 }
 .ayuda:hover,.ayuda:focus-visible{color:var(--tx);border-color:var(--pill);outline:none}
+.ayuda:focus-visible{outline:2px solid var(--pill);outline-offset:2px}
 .ayuda[aria-expanded="true"]{color:var(--tx);border-color:var(--pill)}
 /* The explanation itself, in a box and not in a native tooltip. A `title` cannot
    be styled, cannot be read on a phone —a touch screen has no hover— and cannot
@@ -1296,7 +1313,7 @@ tbody tr:hover{background:#ffffff06}
    icon, the name, the figure and the increment do not fit, and the name was
    what got lost. */
 .st .st-tx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
-.st .st-k{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.4px;
+.st .st-k{font-size:10.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.4px;
           overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st .st-n{display:flex;align-items:baseline;gap:5px}
 .st .st-v{font-size:13.5px;font-weight:650;font-variant-numeric:tabular-nums}
@@ -1325,17 +1342,17 @@ tbody tr:hover{background:#ffffff06}
 .st-fila .st-i{flex:0 0 auto;display:block}
 .st-fila .st-k{font-size:11px;color:var(--tx2);flex:1;min-width:0}
 .st-b{
-  width:24px;height:24px;flex:0 0 24px;border-radius:6px;cursor:pointer;font:inherit;
+  width:28px;height:28px;flex:0 0 28px;border-radius:6px;cursor:pointer;font:inherit;
   font-size:15px;line-height:1;background:var(--bg);border:1px solid var(--borde);color:var(--tx);
   display:flex;align-items:center;justify-content:center;padding:0;
 }
 .st-b:hover:not(:disabled){border-color:var(--st-acc);color:var(--st-acc)}
 .st-b:disabled{opacity:.35;cursor:default}
 .st-p{min-width:22px;text-align:center;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
-.st-nota{font-size:11px;color:var(--tx3);margin-top:9px;line-height:1.55}
+.st-nota{font-size:11.5px;color:var(--tx3);margin-top:9px;line-height:1.55}
 .st-nota b{color:var(--tx)}
 .st-coste{margin-top:9px}
-.st-coste .st-ct{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--tx3);margin-bottom:4px}
+.st-coste .st-ct{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--tx3);margin-bottom:4px}
 .st-coste .st-cr{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center}
 .st-coste .st-cr span{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--borde);border-radius:20px;padding:2px 9px;font-size:12px}
 .st-coste .st-cr img{display:block}
@@ -1455,7 +1472,7 @@ footer code{color:var(--tx2)}
          the whole width below the grid, and its cell was taken by the search
          box, which is no longer here. -->
     <div class="grid g2" id="filaElegir">
-      <div id="elegida"></div>
+      <div id="elegida"><div class="vacio-elegida"><b data-i18n="Select a creature">Select a creature</b><span data-i18n="Search by name above or click one in «My creatures» to load its calculator, fusion tree and stats.">Search by name above or click one in «My creatures» to load its calculator, fusion tree and stats.</span></div></div>
       <!-- The <select> «Filter by rarity» used to be here. It was removed on
            25-sep-2026 at n30's request and its place is taken by the dino stats.
            The panel goes EMPTY on purpose: `montarStats()` fills it once
@@ -1540,7 +1557,7 @@ footer code{color:var(--tx2)}
     <div class="aviso">
       <span data-i18n-html="<b>UNVERIFIED data.</b> Unlike the rest of the calculator, the recombination rates are <b>not published by the game</b>, and the weights and recipes used here were observed by <b>idgt902</b> (guide of Aug 2025). Catalysts are for <b>enhancements</b>, not for levelling up: it is a separate axis."><b>UNVERIFIED data.</b> Unlike the rest of the calculator, the recombination rates are <b>not published by the game</b>, and the weights and recipes used here were observed by <b>idgt902</b> (guide of Aug 2025). Catalysts are for <b>enhancements</b>, not for levelling up: it is a separate axis.</span>
     </div>
-    <div class="grid g3">
+    <div class="grid g4">
       <div>
         <label for="cComun" data-i18n="Common DNA in the tank">Common DNA in the tank</label>
         <input type="number" id="cComun" min="0" step="100" value="0">
@@ -1553,15 +1570,13 @@ footer code{color:var(--tx2)}
         <label for="cEpica" data-i18n="Epic DNA">Epic DNA</label>
         <input type="number" id="cEpica" min="0" step="100" value="0">
       </div>
-    </div>
-    <div class="grid g2" style="margin-top:14px">
       <div>
         <label for="cLegend" data-i18n="Legendary DNA">Legendary DNA</label>
         <input type="number" id="cLegend" min="0" step="50" value="0">
       </div>
-      <div style="display:flex;align-items:flex-end">
-        <button class="acc" id="btnCat" data-i18n="Calculate">Calculate</button>
-      </div>
+    </div>
+    <div class="cat-acc" style="margin-top:14px">
+      <button class="acc" id="btnCat" data-i18n="Calculate">Calculate</button>
     </div>
     <div id="catSalida" style="margin-top:16px"></div>
   </div>

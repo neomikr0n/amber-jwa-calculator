@@ -90,8 +90,12 @@ def bajar(url, destino, refetch=False):
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=45) as r:
                 html = r.read().decode("utf-8", "replace")
-            with open(destino, "w", encoding="utf-8") as f:
+            if 'id="__NEXT_DATA__"' not in html:
+                raise RuntimeError("response has no __NEXT_DATA__ (error or changed page)")
+            tmp = "%s.%d.tmp" % (destino, os.getpid())
+            with open(tmp, "w", encoding="utf-8") as f:
                 f.write(html)
+            os.replace(tmp, destino)
             time.sleep(RETARDO)
             return html
         except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as e:
@@ -117,7 +121,7 @@ STAT_KEYS = {"health": "vida", "damage": "dano", "speed": "velocidad",
 def entrenamiento(points):
     """`detail.points` is the Omega training table, and only the 35 Omega
     creatures have it (verified against the whole cache: the card appears in
-    exactly those 34 pages).
+    exactly those 35 pages).
 
     Three groups per stat:
       `cap`   where that stat tops out with training,
@@ -197,7 +201,8 @@ def main():
             print(f"      [{i}/{len(items)}]")
 
     if fallos:
-        print(f"      WARNING: {len(fallos)} cards failed")
+        print(f"\nABORTED: {len(fallos)} cards failed — {DATOS} was NOT overwritten.")
+        raise SystemExit(1)
 
     # reverse index: who uses whom
     print("[3/3] verifying the graph and writing the dataset...")

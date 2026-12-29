@@ -1639,6 +1639,49 @@ try {
      /Mete algo de ADN|Enter some DNA/.test(catNeg),
      catNeg.slice(0, 120));
   document.getElementById("cComun").value = "";
+  /* Regression check: fractional level / Infinity DNA never pollute INV or produce NaN. */
+  fijar("indoraptor", "nivel", 21.9);
+  ok("fijar floors fractional levels so cost math never yields NaN",
+     invDe("indoraptor").nivel === 21 &&
+     !isNaN(costeADN("unique", invDe("indoraptor").nivel, 30, false)),
+     JSON.stringify(invDe("indoraptor")));
+  fijar("indoraptor", "adn", "1e309");
+  ok("fijar turns Infinity DNA into 0",
+     invDe("indoraptor").adn === 0, JSON.stringify(invDe("indoraptor")));
+  /* Regression check: setIdioma repaints catalyst results and search dropdown. */
+  document.getElementById("cComun").value = 20000;
+  document.getElementById("cEpica").value = 2000;
+  document.getElementById("cLegend").value = 500;
+  document.getElementById("btnCat").click();
+  setIdioma("en");
+  var catEn = document.getElementById("catSalida").textContent || "";
+  var qCaja = document.getElementById("q");
+  qCaja.value = "indoraptor";
+  pintarLista();
+  var lstEn = document.getElementById("lista").textContent || "";
+  setIdioma("es");
+  var catEs = document.getElementById("catSalida").textContent || "";
+  var lstEs = document.getElementById("lista").textContent || "";
+  ok("setIdioma repaints catalyst output in both languages",
+     catEn.indexOf("Silver") !== -1 && catEs.indexOf("Plata") !== -1,
+     "en=" + (catEn.indexOf("Silver") !== -1) + " es=" + (catEs.indexOf("Plata") !== -1));
+  ok("setIdioma repaints search dropdown in both languages",
+     lstEn.indexOf("level 21") !== -1 && lstEs.indexOf("nivel 21") !== -1,
+     "en=" + lstEn.slice(0, 80) + " || es=" + lstEs.slice(0, 80));
+  /* Regression check: mousemove updates aria-activedescendant while open. */
+  abrirLista();
+  var row0 = document.querySelector("#lista .it");
+  if (row0) row0.dispatchEvent(new MouseEvent("mousemove", {bubbles: true}));
+  ok("mousemove on dropdown row updates aria-activedescendant",
+     qCaja.getAttribute("aria-activedescendant") === "it-0",
+     String(qCaja.getAttribute("aria-activedescendant")));
+  cerrarLista();
+  document.getElementById("cComun").value = "";
+  document.getElementById("cEpica").value = "";
+  document.getElementById("cLegend").value = "";
+  document.getElementById("catSalida").innerHTML = "";
+  delete INV["indoraptor"];
+
   /* Spot-check the new Dec 2026 chain: arsionosaurus -> arsionotops -> arsicosaurus_lux. */
   ok("new Arsicosaurus Lux and Arsionotops chain is wired in C",
      !!C["arsicosaurus_lux"] && !!C["arsionotops"] &&

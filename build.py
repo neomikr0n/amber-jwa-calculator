@@ -189,7 +189,7 @@ def main():
     with open(os.path.join(RAIZ, "plantilla.html"), encoding="utf-8") as f:
         html = f.read()
 
-    carga = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
+    carga = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace("__DATOS__", carga)
     html = html.replace("__NOMBRE__", NOMBRE)
     html = html.replace("__VERSION__", v)

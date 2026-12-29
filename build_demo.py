@@ -95,8 +95,8 @@ def main():
                          % VACIO)
 
     d = json.load(open(guardado, encoding="utf-8"))
-    inv = d.get("inventario") or {}
-    mios = d.get("mios") or list(inv)
+    inv = d.get("inventario") if isinstance(d.get("inventario"), dict) else {}
+    mios = d["mios"] if isinstance(d.get("mios"), list) else list(inv)
     cri = json.load(open(DATOS, encoding="utf-8"))["criaturas"]
 
     # ---- what goes inside -------------------------------------------------
@@ -115,9 +115,10 @@ def main():
         for f in sorted(os.listdir(os.path.join(IMG, carpeta))):
             if f.rsplit(".", 1)[-1].lower() in ("png", "svg", "webp"):
                 mapa["img/%s/%s" % (carpeta, f)] = uri(os.path.join(IMG, carpeta, f))
-    faltan = [p for p in mapa if p.startswith("img/stat/") or p.startswith("img/res/")]
-    if not faltan:
-        avisos.append("no UI icons found: the panel would come out with holes")
+    faltan = [c for c in CARPETAS_ICONO
+              if not any(p.startswith("img/%s/" % c) for p in mapa)]
+    if faltan:
+        avisos.append("missing UI icon folder(s): %s" % ", ".join(faltan))
 
     # ---- the seed, BEFORE the application reads anything -------------------
     # Inside an IIFE and with local names on purpose: every <script> of this page
@@ -162,7 +163,10 @@ try { elegir(%s); refrescar(); } catch (e) {}
 
     html = inyectar_en_cabeza(html, semilla, "build_demo.py")
     html = html.replace("</head>", marca + "\n</head>", 1)
-    html = html.replace("</body>", apertura + "</body>", 1)
+    idx_body = html.rfind("</body>")
+    if idx_body == -1:
+        raise SystemExit("!! the artefact has no </body>")
+    html = html[:idx_body] + apertura + html[idx_body:]
     html = html.replace(VACIO, "const IMG_EN_LINEA = " + json.dumps(mapa, ensure_ascii=False) + ";", 1)
 
     with open(salida, "w", encoding="utf-8") as f:

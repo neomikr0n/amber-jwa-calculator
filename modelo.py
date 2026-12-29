@@ -401,9 +401,9 @@ def coste_adn(rareza, desde, hasta, incluir_creacion=False):
 
 def _omega_adn(desde, hasta, incluir_creacion=False):
     t = 0
-    if desde == 1 and incluir_creacion:
+    if incluir_creacion and desde <= 1:
         t += OMEGA_L[0]
-    for n in range(desde + 1, hasta + 1):
+    for n in range(max(desde, 1) + 1, hasta + 1):
         t += OMEGA_L[n - 1] if n <= 30 else OMEGA_31_35[n - 31]
     return t
 
@@ -657,6 +657,10 @@ def _comprobar():
     # Omega: creating costs 100 and leaves it at level 1.
     eq("omega sin crear con 100", nivel_maximo("omega", 0, 100, False), (1, 100, 0))
     eq("omega sin crear con 99", nivel_maximo("omega", 0, 99, False), (0, 0, 99))
+    # Without creation, omega 0->1 is 0 and 0->2 is 100 (matching plantilla.html).
+    eq("omega 0->1 sin creacion", coste_adn("omega", 0, 1, False), 0)
+    eq("omega 0->2 sin creacion", coste_adn("omega", 0, 2, False), 100)
+    eq("omega 0->2 con creacion", coste_adn("omega", 0, 2, True), 200)
 
     # --- one darting session's DNA (section 7b) ---
     # The two rows below are the FIRST and the LAST of the wiki's per-level

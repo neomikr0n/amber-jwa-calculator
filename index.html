@@ -864,7 +864,7 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,mono
 
 /* header */
 header{border-bottom:1px solid var(--borde);padding-bottom:16px;margin-bottom:20px}
-header .cab{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+header .cab{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
 /* The mark and the title read as one block, with the controls to the right. The
    mark is inlined as a data URI by build.py from img/logo.svg (same reason as
    the tab icon), so it does not depend on a file next to the HTML. */
@@ -874,7 +874,7 @@ header .marca .logo{flex:0 0 auto;display:block;width:46px;height:46px}
    one, so aligning the TOPS left the switch floating above the <select>. What
    has to line up is the two controls, and they line up along their bottom edge.
    `probar_ui.py` measures the two bottom edges. */
-header .controles{display:flex;gap:16px;align-items:flex-end;flex:0 0 auto}
+header .controles{display:flex;gap:12px;align-items:flex-end;flex:0 0 auto}
 header .tema{flex:0 0 auto;min-width:128px}
 header .tema label{margin-bottom:5px}
 /* Language switch. Both labels are always visible so the control reads as a
@@ -917,7 +917,7 @@ header .repo:hover{color:var(--tx);border-color:var(--marca)}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 h1{font-size:21px;margin:0 0 6px;letter-spacing:-.2px}
 h1 .v{color:var(--marca);font-weight:600}
-.sub{color:var(--tx2);font-size:12.5px}
+.sub{color:var(--tx2);font-size:12px}
 .sub b{color:var(--tx);font-weight:600}
 
 /* tabs */
@@ -1081,11 +1081,18 @@ button.gh:hover{color:var(--tx);border-color:var(--tx3)}
 .arbol .campos{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px}
 .arbol .campos label{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);display:block;margin-bottom:3px}
 .arbol .campos input[type=text]{width:88px;padding:5px 8px;font-size:13px}
-.arbol .campos input[type=checkbox]{width:auto;margin:0 0 4px}
-.arbol .chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2);padding-bottom:6px;cursor:pointer;white-space:nowrap}
+.arbol .campos input[type=checkbox]{width:auto;margin:0}
+.arbol .chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2);padding-bottom:8px;cursor:pointer;white-space:nowrap}
 .arbol .chk input{cursor:pointer}
 .arbol .maxn{font-size:11.5px;color:var(--tx3);margin-top:5px}
 .arbol .maxn b{color:var(--tx)}
+@media(max-width:640px){
+  .arbol .rama{margin-left:8px;padding-left:10px}
+  .arbol .nodo{flex-direction:column;gap:8px;padding:10px}
+  .arbol .foto{width:76px;height:92px;flex:0 0 76px}
+  .arbol .campos{gap:8px 10px}
+  .arbol .campos input[type=text]{width:78px}
+}
 .vacio-txt{color:var(--tx3);font-size:13.5px}
 .vacio-elegida{
   display:flex;flex-direction:column;justify-content:center;gap:6px;height:100%;min-height:148px;
@@ -1857,14 +1864,23 @@ const quitarMia = u => { const i = MIS.indexOf(u); if (i === -1) return false; M
    i18n("level 1"): a creature that is not created costs creation DNA on top of the ladder.
    Data saved by earlier versions does not have the field, so it is
    deduced from the level. */
+const enteroNoNeg = v => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+};
+const acotarEntero = (v, min, max) => {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return min;
+  return Math.max(min, Math.min(max, Math.floor(n)));
+};
 const invDe = u => {
   const v = INV[u] || {};
   const r = C[u] ? C[u][1] : "common";
   const m = minLv(r);
-  const nivel = Math.max(0, Math.min(35, Number(v.nivel) || 0));
+  const nivel = acotarEntero(v.nivel, 0, 35);
   return {
     nivel: nivel,
-    adn: Math.max(0, Number(v.adn) || 0),
+    adn: enteroNoNeg(v.adn),
     creado: v.creado !== undefined ? !!v.creado : nivel >= m
   };
 };
@@ -1912,7 +1928,7 @@ const mejoraMax = u => nivelStats(u) >= M.mejoraNivelMin ? (PISTA(u) || []).leng
 /* The applied track, bounded to the level. */
 function mejoraDe(u){
   const v = (INV[u] || {}).mejora;
-  return Math.max(0, Math.min(mejoraMax(u), Number(v) || 0));
+  return acotarEntero(v, 0, mejoraMax(u));
 }
 /* TOTAL cap of points: the level PLUS the track bonus. In paleo.gg it is
    `v = (capBoostByLevel ? level : 35) + capBoostIncrease`, and the three stats
@@ -1921,9 +1937,9 @@ const topePuntos = u => nivelStats(u) + bonoMejora(u, mejoraDe(u));
 /* The points, bounded: each stat does not go over 20 and the three together, not over the cap. */
 function puntosDe(u){
   const v = INV[u] || {}, tope = topePuntos(u);
-  let bV = Math.max(0, Math.min(M.topeBoostStat, Number(v.bVida) || 0));
-  let bD = Math.max(0, Math.min(M.topeBoostStat, Number(v.bDano) || 0));
-  let bS = Math.max(0, Math.min(M.topeBoostStat, Number(v.bVel) || 0));
+  let bV = acotarEntero(v.bVida, 0, M.topeBoostStat);
+  let bD = acotarEntero(v.bDano, 0, M.topeBoostStat);
+  let bS = acotarEntero(v.bVel, 0, M.topeBoostStat);
   /* It is trimmed on READ, not only on writing: lowering the level lowers the
      cap, and what was already saved may not fit. `acotarMejoras` leaves it
      written so that what is seen is what is saved. */
@@ -1957,7 +1973,7 @@ const pozoOmega = u => ENT(u) ? M.puntosOmegaNivel * nivelStats(u) : 0;
 function entrenamientoDe(u){
   const e = ENT(u); if (!e) return null;
   const v = INV[u] || {}, pcap = e[2], pozo = pozoOmega(u);
-  const pts = ENT_CAMPOS.map((c, i) => Math.max(0, Math.min(pcap[i], Number(v[c]) || 0)));
+  const pts = ENT_CAMPOS.map((c, i) => acotarEntero(v[c], 0, pcap[i]));
   let usados = pts.reduce((a, b) => a + b, 0);
   for (let i = pts.length - 1; i >= 0 && usados > pozo; i--){
     const quitar = Math.min(pts[i], usados - pozo);
@@ -2052,13 +2068,13 @@ const fijar = (u, campo, valor) => {
     // when creating, the creature appears at its hatch level; when un-creating it, at 0
     nuevo.nivel = nuevo.creado ? Math.max(act.nivel, m) : 0;
   } else if (campo === "nivel"){
-    const n = Math.max(0, Math.min(35, Number(valor) || 0));
+    const n = acotarEntero(valor, 0, 35);
     nuevo.creado = n >= m;
     nuevo.nivel = nuevo.creado ? n : 0;
   } else if (campo === "adn"){
-    nuevo.adn = Math.max(0, Number(valor) || 0);
+    nuevo.adn = enteroNoNeg(valor);
   } else if (MEJ_CAMPOS.indexOf(campo) !== -1){
-    nuevo[campo] = Math.max(0, Number(valor) || 0);
+    nuevo[campo] = enteroNoNeg(valor);
   }
   INV[u] = nuevo;
   acotarMejoras(u);            // now with the new level
@@ -2076,7 +2092,7 @@ const fijar = (u, campo, valor) => {
    modelo.nivel_maximo: if `creado` is false, the first payment is the creation. */
 function nivelMaximo(r, desde, adn, creado, tope){
   if (tope === undefined) tope = M.nivelMax;
-  adn = Math.max(0, Number(adn) || 0);
+  adn = enteroNoNeg(adn);
   const m = nivelCreacion(r);
   if (creado === undefined) creado = desde >= m;
   let nivel, gastado;
@@ -2865,6 +2881,7 @@ lista.addEventListener("mousemove", e => {
   const previo = lista.querySelector(".it.sel");
   if (previo) previo.classList.remove("sel");
   it.classList.add("sel");
+  if (lista.classList.contains("on")) q.setAttribute("aria-activedescendant", "it-" + i);
 });
 document.addEventListener("click", e => { if (!e.target.closest(".buscador")) cerrarLista(); });
 
@@ -3055,7 +3072,7 @@ function pintarStats(){
       '" alt="" width="18" height="18">' + esc(txt) + '</span>';
     let cr = ic("img/res/dna.png", nf(adn), "DNA");
     req.forEach(r => { cr += ic(RES_ICONO[r[0]], nf(r[1]), RES_LARGO[r[0]]); });
-    coste.innerHTML = '<span class="st-ct">'+i18n("Enhancement ")+ + m.mejora + ' → ' + paso + '</span>' +
+    coste.innerHTML = '<span class="st-ct">'+i18n("Enhancement ") + m.mejora + ' → ' + paso + '</span>' +
       '<span class="st-cr">' + cr + '</span>' +
       '<span class="st-cq">→ ' + esc(efectoMejora(pista[m.mejora][2])) + '</span>';
   }
@@ -3173,7 +3190,7 @@ function ponerObjetivoEnDeslizador(u){
   /* The target is THIS creature's. Before, whatever the slider had was kept, so
      it was inherited silently: you set 30 on the Indoraptor, you moved to
      another dino and the new one appeared with 30 without anyone asking for it. */
-  no.value = Math.max(m, Math.min(35, Number(INV[u] && INV[u].objetivo) || 35));
+  no.value = acotarEntero(INV[u] && INV[u].objetivo ? INV[u].objetivo : 35, m, 35);
 }
 
 /* Save the target level of the chosen creature.
@@ -3186,8 +3203,8 @@ function ponerObjetivoEnDeslizador(u){
 function fijarObjetivo(){
   if (!elegido) return;
   const u = elegido;
-  const hasta = Math.max(minLv(C[u][1]),
-                          Math.min(35, Number(document.getElementById("nivelObj").value) || 35));
+  const hasta = acotarEntero(document.getElementById("nivelObj").value || 35,
+                             minLv(C[u][1]), 35);
   if ((INV[u] && INV[u].objetivo) !== hasta){
     if (!INV[u]) INV[u] = {nivel: 0, adn: 0, creado: false, nombre: C[u][0]};
     INV[u].objetivo = hasta;
@@ -3258,7 +3275,7 @@ function calcular(){
   const inv = invDe(u);
   const desde = inv.creado ? Math.max(inv.nivel, m) : 0;
   const tengo = inv.adn;
-  const hasta = Math.max(m, Math.min(35, Number(document.getElementById("nivelObj").value) || 35));
+  const hasta = acotarEntero(document.getElementById("nivelObj").value || 35, m, 35);
   document.getElementById("lblObj").textContent = hasta;
 
   const sinCrear = !inv.creado;
@@ -3423,7 +3440,7 @@ function pintarArbol(){
     u: act.dataset.u, campo: act.dataset.campo, val: act.value, pos: posCursor(act)
   } : null;
 
-  const hasta = Math.max(minLv(C[elegido][1]), Number(document.getElementById("nivelObj").value) || 35);
+  const hasta = acotarEntero(document.getElementById("nivelObj").value || 35, minLv(C[elegido][1]), 35);
   const t = plan(elegido, hasta, 0, new Set(), true, contarSubida);
   const tt = totales(t);
 
@@ -3544,15 +3561,21 @@ function pintarArbol(){
      repositioning overrides ours if we only do it once. The second pass, already
      in the next turn of the event loop, wins the race. */
   if (foco){
-    const restaurar = () => {
+    const restaurar = (diferido) => {
+      if (diferido){
+        const sec = cont.closest("section");
+        const activo = document.activeElement;
+        if (!sec || !sec.classList.contains("on")) return;
+        if (activo && activo !== document.body && !cont.contains(activo)) return;
+      }
       const el = cont.querySelector('[data-u="'+foco.u+'"][data-campo="'+foco.campo+'"]');
       if (!el) return;
       if (el.type !== "checkbox") el.value = foco.val;
       el.focus();
       ponerCursor(el, foco.pos);
     };
-    restaurar();
-    setTimeout(restaurar, 0);
+    restaurar(false);
+    setTimeout(() => restaurar(true), 0);
   }
 }
 
@@ -3660,7 +3683,7 @@ function pintarMios(){
     for (const u of us){
       if (!C[u]) continue;
       const r = C[u][1], m = minLv(r), inv = invDe(u);
-      const hasta = Math.max(m, Math.min(35, Number(INV[u] && INV[u].objetivo) || 35));
+      const hasta = acotarEntero(INV[u] && INV[u].objetivo ? INV[u].objetivo : 35, m, 35);
       const desde = inv.creado ? Math.max(inv.nivel, m) : 0;
       const adnNec = costeADN(r, desde, hasta, !inv.creado);
       const deficit = Math.max(0, adnNec - inv.adn);
@@ -3731,10 +3754,10 @@ document.addEventListener("click", e => {
 /* ---------- catalysts ---------- */
 const PESO = {common:1, rare:4, epic:15, legendary:50};
 document.getElementById("btnCat").onclick = () => {
-  const c = Math.max(0, Number(document.getElementById("cComun").value)||0);
-  const r = Math.max(0, Number(document.getElementById("cRara").value)||0);
-  const e = Math.max(0, Number(document.getElementById("cEpica").value)||0);
-  const l = Math.max(0, Number(document.getElementById("cLegend").value)||0);
+  const c = enteroNoNeg(document.getElementById("cComun").value);
+  const r = enteroNoNeg(document.getElementById("cRara").value);
+  const e = enteroNoNeg(document.getElementById("cEpica").value);
+  const l = enteroNoNeg(document.getElementById("cLegend").value);
   const pts = c*1 + r*4 + e*15 + l*50;
   const total = c+r+e+l;
   if (!total){ document.getElementById("catSalida").innerHTML = i18n("<p class=\"vacio-txt\">Enter some DNA.</p>"); return; }
@@ -3820,10 +3843,12 @@ document.getElementById("btnExport").onclick = () => {
   const f = fechaDeExportacion(new Date());
   const b = new Blob([JSON.stringify({jwa322: 1, exportado: f.iso, mios: MIS, inventario: INV}, null, 2)],
                      {type:"application/json"});
+  const url = URL.createObjectURL(b);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(b);
+  a.href = url;
   a.download = "jwa322-mis-criaturas-" + f.nombre + ".json";
   a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 document.getElementById("btnImport").onclick = () => {
   const i = document.createElement("input"); i.type = "file"; i.accept = ".json";
@@ -3984,12 +4009,16 @@ function setIdioma(nuevo){
      they kept the language the page booted in. And `elegir` is needed for the
      card, which `refrescar` does not rebuild (the type pill and the rarity tag
      live inside it). */
+  cerrarAyuda();
   montarStats();
   pintarCabecera();
+  pintarLista();
   pintarMios();
   pintarFotos();
   pintarStats();
   if (elegido){ elegir(elegido); refrescar(); }
+  if (document.getElementById("catSalida").innerHTML.trim())
+    document.getElementById("btnCat").click();
 }
 
 document.querySelectorAll("[data-idioma]").forEach(b => {

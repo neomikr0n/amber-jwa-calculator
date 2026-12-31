@@ -1106,7 +1106,7 @@ try {
      faltan.length ? faltan.length + " without pill: " + faltan.slice(0, 6).join(", ") : "none of " + nBase + " base");
   ok("and it is not superfluous in any hybrid without a source", sobran.length === 0,
      sobran.length ? sobran.length + " with a filler pill: " + sobran.slice(0, 6).join(", ") : "none of " + nHib + " hybrids");
-  ok("the 532 split between 275 without ingredients and 257 hybrids", nBase === 275 && nHib === 257,
+  ok("the 534 split between 276 without ingredients and 258 hybrids", nBase === 276 && nHib === 258,
      nBase + " base + " + nHib + " hybrids = " + (nBase + nHib));
   ok("all 532 show their class badge before the name", sinClase.length === 0,
      sinClase.length ? sinClase.length + " without badge: " + sinClase.slice(0, 6).join(", ")

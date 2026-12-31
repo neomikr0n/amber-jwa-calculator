@@ -114,7 +114,7 @@ cri = d["criaturas"]
 
 print("=== 0. the cache and the data cover the same thing ===")
 ok("there is one card per creature and one creature per card",
-   set(fichas) == set(cri) and len(fichas) == 532,
+   set(fichas) == set(cri) and len(fichas) == 534,
    "%d cards, %d creatures, %d without a pair"
    % (len(fichas), len(cri), len(set(fichas) ^ set(cri))))
 ok("all cards have __NEXT_DATA__ and a stats block",
@@ -184,8 +184,8 @@ for u, v in fichas.items():
         niveles[v["nivel"][0][1]] += 1
 ok("each card declares its level once, and it is its own",
    not enlaces, str(enlaces[:3]) if enlaces else "%d cards" % len(fichas))
-ok("the declared level is 26 in all 532 (not 1, not 35, not the maximum)",
-   niveles == {"26": 532}, str(dict(niveles)))
+ok("the declared level is 26 in all 534 (not 1, not 35, not the maximum)",
+   niveles == {"26": 534}, str(dict(niveles)))
 # And the consequence, checked over the whole dataset: at level 26 the
 # multiplier changes NOTHING, in none of the 3,192 numbers.
 ident = all(int(cri[u]["stats"][k] * MULT_NIVEL[25] // 10 ** 9) == cri[u]["stats"][k]
@@ -204,9 +204,9 @@ print()
 print("=== 3. the enhancement track (153 creatures) ===")
 conPista = [u for u in cri if cri[u].get("mejoras")]
 sinPista = [u for u in cri if not cri[u].get("mejoras")]
-ok("153 with a track and 379 without one, and they add up to 532",
-   len(conPista) == 153 and len(sinPista) == 379 and len(conPista) + len(sinPista) == 532,
-   "%d + %d = 532" % (len(conPista), len(sinPista)))
+ok("153 with a track and 381 without one, and they add up to 534",
+   len(conPista) == 153 and len(sinPista) == 381 and len(conPista) + len(sinPista) == 534,
+   "%d + %d = 534" % (len(conPista), len(sinPista)))
 
 porRareza = collections.Counter(cri[u]["rareza"] for u in conPista)
 ok("only Unique and Apex have a track; no other rarity",

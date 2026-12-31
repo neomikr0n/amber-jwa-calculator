@@ -60,11 +60,11 @@ ENLACE = r"/dinodex/([A-Za-z0-9_]+)"
 # The figures this dataset has. They are asserted so that a data change has to
 # be looked at, and so that this script cannot go green on an empty cache.
 ESPERADO = {
-    "criaturas": 532,
-    "con_ingredientes": 257,
-    "sin_ingredientes": 275,
-    "enlaces_ingrediente": 514,
-    "paginas": 533,          # the 532 creatures plus the dinodex index
+    "criaturas": 534,
+    "con_ingredientes": 258,
+    "sin_ingredientes": 276,
+    "enlaces_ingrediente": 516,
+    "paginas": 535,          # the 534 creatures plus the dinodex index
 }
 
 # The branch n30 asked about. Named here so the report says something about it

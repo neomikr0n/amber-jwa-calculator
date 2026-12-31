@@ -203,20 +203,20 @@ print("      %-12s %6s %8s %8s" % ("category", "all", "no ing", "hybrids"))
 for k in ("dardeo", "combate", "ambos", "santuario", "sin fuente"):
     print("      %-12s %6d %8d %8d" % (k, reparto[k], repartoBase[k], repartoHib[k]))
 
-ESPERADO = {"dardeo": 149, "combate": 108, "ambos": 1, "santuario": 4, "sin fuente": 270}
-ok("the 532 split into the five categories",
-   sum(reparto.values()) == len(cri) == 532,
+ESPERADO = {"dardeo": 150, "combate": 108, "ambos": 1, "santuario": 4, "sin fuente": 271}
+ok("the 534 split into the five categories",
+   sum(reparto.values()) == len(cri) == 534,
    "%d = %d creatures" % (sum(reparto.values()), len(cri)))
 ok("and each count is the measured one", all(reparto[k] == v for k, v in ESPERADO.items()),
    " | ".join("%s %d (expected %d)" % (k, reparto[k], v)
               for k, v in ESPERADO.items() if reparto[k] != v) or
    "darting %d · combat %d · both %d · sanctuary %d · no source %d"
    % tuple(reparto[k] for k in ("dardeo", "combate", "ambos", "santuario", "sin fuente")))
-ok("the 275 with no ingredients and the 257 hybrids add up to the 532",
-   len(base) == 275 and len(hib) == 257 and len(base) + len(hib) == len(cri),
+ok("the 276 with no ingredients and the 258 hybrids add up to the 534",
+   len(base) == 276 and len(hib) == 258 and len(base) + len(hib) == len(cri),
    "%d + %d = %d" % (len(base), len(hib), len(base) + len(hib)))
-ok("of the hybrids, 256 do not appear on the map and 1 does (Purrolyth)",
-   repartoHib["sin fuente"] == 256 and repartoHib["combate"] == 1,
+ok("of the hybrids, 257 do not appear on the map and 1 does (Purrolyth)",
+   repartoHib["sin fuente"] == 257 and repartoHib["combate"] == 1,
    "no source %d, combat %d" % (repartoHib["sin fuente"], repartoHib["combate"]))
 ok("the 4 sanctuary ones have no ingredients, and they are the only ones",
    repartoBase["santuario"] == 4 and repartoHib["santuario"] == 0,
@@ -227,8 +227,8 @@ ok("the 4 sanctuary ones have no ingredients, and they are the only ones",
 # against the 273 of the sentence printed right below it. Nothing caught that,
 # because the check above pins the totals for the 526 and not this column.
 # Measured: 149 · 107 · 1 · 4 · 14.
-ESPERADO_BASE = {"dardeo": 149, "combate": 107, "ambos": 1, "santuario": 4, "sin fuente": 14}
-ok("the 275 without ingredients split into the measured five counts",
+ESPERADO_BASE = {"dardeo": 150, "combate": 107, "ambos": 1, "santuario": 4, "sin fuente": 14}
+ok("the 276 without ingredients split into the measured five counts",
    all(repartoBase[k] == v for k, v in ESPERADO_BASE.items()),
    " | ".join("%s %d (expected %d)" % (k, repartoBase[k], v)
               for k, v in ESPERADO_BASE.items() if repartoBase[k] != v) or
@@ -249,7 +249,7 @@ the column counts 150 and not 149.
 """
 dardeables = [u for u in cri if categoria(u) in ("dardeo", "ambos")]
 ok("every creature darted on the map is one you go and find, never a hybrid",
-   len(dardeables) == 150 and all(not cri[u].get("ingredientes") for u in dardeables),
+   len(dardeables) == 151 and all(not cri[u].get("ingredientes") for u in dardeables),
    "%d darted, %d of them without ingredients, %d hybrids"
    % (len(dardeables),
       sum(1 for u in dardeables if not cri[u].get("ingredientes")),
